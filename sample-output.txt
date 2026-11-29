@@ -1,0 +1,401 @@
+
+==================================================================
+PART 1 - MODELLING THE PARK'S PEOPLE
+==================================================================
+[main] Staff created, printed with their full details:
+    Staff { id 101 | Dr Alice Smith | age 41 | role Ride Operator }
+    Staff { id 102 | Mr Ben Carter | age 35 | role Attraction Operator }
+[main] Visitors created, printed with their full details:
+    Visitor { id 1001 | Alice Chen | age 24 | ticket Annual Pass }
+    Visitor { id 1002 | Bob Li | age 31 | ticket Day Pass }
+    Visitor { id 1003 | Chloe Ng | age 24 | ticket Day Pass }
+[main] VALIDATION | the constructor refused an invalid visitor: An id must consist of digits only, got: 10A1
+[main] IDENTITY | a second object for visitor 1001 equals the first: true (hashCodes 1507455 and 1507455)
+[main] ORDER | visitors before sorting: [Bob Li [1002], Chloe Ng [1003], Alice Chen [1001]]
+[main] ORDER | visitors ordered by age (name breaks ties): [Alice Chen [1001], Chloe Ng [1003], Bob Li [1002]]
+
+==================================================================
+PART 2 - MODELLING THE PARK'S ATTRACTIONS
+==================================================================
+[main] Attractions and facility created:
+    Ride { id R101 | Thunder Loop | operator unstaffed | 4 per cycle | 0 cycle(s) run | 0 visitors waiting | 0 visitors served }
+    Show { id W201 | Aqua Circus | operator unstaffed | 6 per cycle | 0 cycle(s) run | 0 visitors waiting | 0 visitors served }
+    Toilet { id T1 | Toilet near the main gate | OPEN | last inspection: no inspection recorded (by nobody) }
+[main] OPERATOR | R101 | Dr Alice Smith [101] is now running Thunder Loop
+[main] OPERATOR | W201 | Mr Ben Carter [102] is now running Aqua Circus
+[main] OPERATOR | R101 | Dr Alice Smith [101] has stopped running Thunder Loop
+[main] OPERATOR | after the removal, Thunder Loop has an operator: false
+[main] OPERATOR | R101 | Dr Alice Smith [101] is now running Thunder Loop
+[main] INSPECT | the toilet is not an attraction, yet staff can inspect it:
+[main] INSPECT | Dr Alice Smith [101] begins the inspection of Toilet near the main gate [T1]
+[main] INSPECT | T1 | toilet closed for inspection by Dr Alice Smith
+[main] INSPECT | Toilet near the main gate is closed while the inspection runs (isClosed = true)
+[main] INSPECT | T1 | result recorded: Clean and fully stocked
+[main] INSPECT | T1 | toilet reopened after inspection
+[main] INSPECT | Toilet near the main gate is reopened (isClosed = false)
+[main] INSPECT | status of Toilet near the main gate: OPEN | last inspection: Clean and fully stocked (by Dr Alice Smith)
+[main] INSPECT | the ride is closed while its inspection is underway:
+[main] INSPECT | Dr Alice Smith [101] begins the inspection of Thunder Loop [R101]
+[main] INSPECT | R101 | ride closed for inspection by Dr Alice Smith
+[main] INSPECT | Thunder Loop is closed while the inspection runs (isClosed = true)
+[main] INSPECT | closed state visible to the rest of the park: true
+[main] INSPECT | R101 | result recorded: Brake pads replaced, clearance 12 cm
+[main] INSPECT | R101 | ride reopened after inspection
+[main] INSPECT | Thunder Loop is reopened (isClosed = false)
+[main] INSPECT | status of Thunder Loop: OPEN | last inspection: Brake pads replaced, clearance 12 cm (by Dr Alice Smith)
+[main] INSPECT | Thunder Loop reports: OPEN | last inspection: Brake pads replaced, clearance 12 cm (by Dr Alice Smith)
+[main] INSPECT | the show is not inspectable: it is an attraction without Inspectable, exactly as the brief requires
+
+==================================================================
+PART 3 - THE WAITING LINE
+==================================================================
+[main] OPERATOR | R101 | Dr Alice Smith [101] is now running Thunder Loop
+[main] QUEUE | three visitors join the line in arrival order
+[main] QUEUE | R101 | Bob Li [1002] joined the line, position 1
+[main] QUEUE | R101 | Alice Chen [1001] joined the line, position 2
+[main] QUEUE | R101 | Chloe Ng [1003] joined the line, position 3
+[main] QUEUE | R101 | waiting line, in arrival order (3 visitors):
+    1. Visitor { id 1002 | Bob Li | age 31 | ticket Day Pass }
+    2. Visitor { id 1001 | Alice Chen | age 24 | ticket Annual Pass }
+    3. Visitor { id 1003 | Chloe Ng | age 24 | ticket Day Pass }
+[main] QUEUE | the visitor who arrived first is served next
+[main] QUEUE | R101 | Bob Li [1002] was taken from the front of the line, 2 visitors still waiting
+[main] QUEUE | the park took Bob Li [1002] from the front
+[main] QUEUE | R101 | waiting line, in arrival order (2 visitors):
+    1. Visitor { id 1001 | Alice Chen | age 24 | ticket Annual Pass }
+    2. Visitor { id 1003 | Chloe Ng | age 24 | ticket Day Pass }
+[main] QUEUE | removed visitors leave the line: 2 still waiting
+
+==================================================================
+PART 4 - THE VISIT HISTORY
+==================================================================
+[main] HISTORY | four admissions are recorded, Alice attends twice
+[main] HISTORY | W201 | recorded Bob Li [1002], 1 visitor in the history
+[main] HISTORY | W201 | recorded Chloe Ng [1003], 2 visitors in the history
+[main] HISTORY | W201 | recorded Alice Chen [1001], 3 visitors in the history
+[main] HISTORY | W201 | recorded Alice Chen [1001], 4 visitors in the history
+[main] HISTORY | W201 | Dana Wu [1004] is not in the history
+[main] HISTORY | W201 | Alice Chen [1001] is in the history
+[main] HISTORY | the history holds 4 admission(s)
+[main] HISTORY | W201 | visit history, in service order (4 visitors):
+    1. Visitor { id 1002 | Bob Li | age 31 | ticket Day Pass }
+    2. Visitor { id 1003 | Chloe Ng | age 24 | ticket Day Pass }
+    3. Visitor { id 1001 | Alice Chen | age 24 | ticket Annual Pass }
+    4. Visitor { id 1001 | Alice Chen | age 24 | ticket Annual Pass }
+[main] HISTORY | W201 | visit history, ordered by age (youngest first):
+    1. age 24 - Visitor { id 1001 | Alice Chen | age 24 | ticket Annual Pass }
+    2. age 24 - Visitor { id 1001 | Alice Chen | age 24 | ticket Annual Pass }
+    3. age 24 - Visitor { id 1003 | Chloe Ng | age 24 | ticket Day Pass }
+    4. age 31 - Visitor { id 1002 | Bob Li | age 31 | ticket Day Pass }
+[main] HISTORY | W201 | visit history, ordered by name then by visitor id (age not used):
+    1. Alice Chen [id 1001]
+    2. Alice Chen [id 1001]
+    3. Bob Li [id 1002]
+    4. Chloe Ng [id 1003]
+
+==================================================================
+PART 5 - OPERATING AN ATTRACTION
+==================================================================
+[main] RUN | Sky Wheel is unstaffed, so it must refuse to run
+[main] RUN | R102 | ride prepares to dispatch
+[main] RUN | R102 | refused: no operator is assigned
+[main] OPERATOR | R102 | Ms Cara Doyle [103] is now running Sky Wheel
+[main] QUEUE | R102 | Eve Tan [1005] joined the line, position 1
+[main] QUEUE | R102 | Finn Ng [1006] joined the line, position 2
+[main] QUEUE | R102 | Gina Park [1007] joined the line, position 3
+[main] QUEUE | R102 | Hugo Lin [1008] joined the line, position 4
+[main] QUEUE | R102 | Ivy Zhao [1009] joined the line, position 5
+[main] QUEUE | R102 | waiting line, in arrival order (5 visitors):
+    1. Visitor { id 1005 | Eve Tan | age 27 | ticket Day Pass }
+    2. Visitor { id 1006 | Finn Ng | age 30 | ticket Day Pass }
+    3. Visitor { id 1007 | Gina Park | age 24 | ticket Day Pass }
+    4. Visitor { id 1008 | Hugo Lin | age 35 | ticket Family Pass }
+    5. Visitor { id 1009 | Ivy Zhao | age 22 | ticket Day Pass }
+[main] RUN | Sky Wheel runs while visitors are queued
+[main] RUN | R102 | ride prepares to dispatch
+[main] SERVE | R102 | Eve Tan [1005] moves from the line into the visit history
+[main] SERVE | R102 | Finn Ng [1006] moves from the line into the visit history
+[main] SERVE | R102 | Gina Park [1007] moves from the line into the visit history
+[main] CYCLE | R102 | cycle 1 completed, serving 3 visitors
+[main] RUN | R102 | dispatch finished, 3 visitors on board
+[main] RUN | cycle served 3 visitors, 1 cycle(s) so far
+[main] QUEUE | R102 | waiting line, in arrival order (2 visitors):
+    1. Visitor { id 1008 | Hugo Lin | age 35 | ticket Family Pass }
+    2. Visitor { id 1009 | Ivy Zhao | age 22 | ticket Day Pass }
+[main] HISTORY | R102 | visit history, in service order (3 visitors):
+    1. Visitor { id 1005 | Eve Tan | age 27 | ticket Day Pass }
+    2. Visitor { id 1006 | Finn Ng | age 30 | ticket Day Pass }
+    3. Visitor { id 1007 | Gina Park | age 24 | ticket Day Pass }
+[main] RUN | a second cycle runs and drains the rest of the line
+[main] RUN | R102 | ride prepares to dispatch
+[main] SERVE | R102 | Hugo Lin [1008] moves from the line into the visit history
+[main] SERVE | R102 | Ivy Zhao [1009] moves from the line into the visit history
+[main] CYCLE | R102 | cycle 2 completed, serving 2 visitors
+[main] RUN | R102 | dispatch finished, 2 visitors on board
+[main] RUN | queue now holds 0 visitors, history holds 5 visitors, cycles run: 2
+[main] RUN | the queue is empty, so the ride must refuse to run
+[main] RUN | R102 | ride prepares to dispatch
+[main] RUN | R102 | refused: nobody is waiting, a ride only runs for a queue
+[main] RUN | the ride is closed for inspection, so it must also refuse to run
+[main] INSPECT | Ms Cara Doyle [103] begins the inspection of Sky Wheel [R102]
+[main] INSPECT | R102 | ride closed for inspection by Ms Cara Doyle
+[main] INSPECT | Sky Wheel is closed while the inspection runs (isClosed = true)
+[main] RUN | R102 | ride prepares to dispatch
+[main] RUN | R102 | refused: closed for inspection by Ms Cara Doyle
+[main] INSPECT | R102 | result recorded: Safety bars checked
+[main] INSPECT | R102 | ride reopened after inspection
+[main] INSPECT | Sky Wheel is reopened (isClosed = false)
+[main] INSPECT | status of Sky Wheel: OPEN | last inspection: Safety bars checked (by Ms Cara Doyle)
+[main] RUN | after the inspection the ride is open again: isClosed = false
+[main] RUN | the show needs only an operator, so it runs to an empty house
+[main] OPERATOR | W202 | Mr Dan Ellis [104] is now running Lantern Parade
+[main] RUN | W202 | show prepares a performance
+[main] RUN | W202 | the house is empty, but the show still goes ahead and counts as a cycle
+[main] CYCLE | W202 | cycle 1 completed, serving 0 visitors
+[main] RUN | W202 | performance finished, 0 visitors admitted
+[main] RUN | the empty performance admitted 0 visitors and still counted, cycles run: 1
+[main] QUEUE | W202 | Jade Moore [1010] joined the line, position 1
+[main] QUEUE | W202 | Kai Brown [1011] joined the line, position 2
+[main] RUN | W202 | show prepares a performance
+[main] SERVE | W202 | Jade Moore [1010] moves from the line into the visit history
+[main] SERVE | W202 | Kai Brown [1011] moves from the line into the visit history
+[main] CYCLE | W202 | cycle 2 completed, serving 2 visitors
+[main] RUN | W202 | performance finished, 2 visitors admitted
+[main] RUN | the next performance admitted 2 visitors, history holds 2 visitors
+[main] RUN | a show without an operator must refuse to run
+[main] OPERATOR | W202 | Mr Dan Ellis [104] has stopped running Lantern Parade
+[main] RUN | W202 | show prepares a performance
+[main] RUN | W202 | refused: no operator is assigned
+[main] OPERATOR | W202 | Mr Dan Ellis [104] is now running Lantern Parade
+
+==================================================================
+PART 6 - MANAGING THE PARK
+==================================================================
+[main] OPERATOR | R101 | Dr Alice Smith [101] is now running Thunder Loop
+[main] OPERATOR | W201 | Mr Ben Carter [102] is now running Aqua Circus
+[main] OPERATOR | R103 | Dr Alice Smith [101] is now running Sky Wheel
+[main] PARK | registered Ride R101 (Thunder Loop)
+[main] PARK | registered Show W201 (Aqua Circus)
+[main] PARK | registered Ride R103 (Sky Wheel)
+[main] QUEUE | R101 | Alice Chen [1001] joined the line, position 1
+[main] QUEUE | R101 | Bob Li [1002] joined the line, position 2
+[main] RUN | R101 | ride prepares to dispatch
+[main] SERVE | R101 | Alice Chen [1001] moves from the line into the visit history
+[main] SERVE | R101 | Bob Li [1002] moves from the line into the visit history
+[main] CYCLE | R101 | cycle 1 completed, serving 2 visitors
+[main] RUN | R101 | dispatch finished, 2 visitors on board
+[main] QUEUE | W201 | Alice Chen [1001] joined the line, position 1
+[main] QUEUE | W201 | Chloe Ng [1003] joined the line, position 2
+[main] RUN | W201 | show prepares a performance
+[main] SERVE | W201 | Alice Chen [1001] moves from the line into the visit history
+[main] SERVE | W201 | Chloe Ng [1003] moves from the line into the visit history
+[main] CYCLE | W201 | cycle 1 completed, serving 2 visitors
+[main] RUN | W201 | performance finished, 2 visitors admitted
+[main] QUEUE | R103 | Bob Li [1002] joined the line, position 1
+[main] RUN | R103 | ride prepares to dispatch
+[main] SERVE | R103 | Bob Li [1002] moves from the line into the visit history
+[main] CYCLE | R103 | cycle 1 completed, serving 1 visitor
+[main] RUN | R103 | dispatch finished, 1 visitor on board
+[main] PARK | id W201 resolved to Show Aqua Circus
+[main] PARK | lookup by identifier returned: Show Aqua Circus
+[main] PARK | no attraction is registered under id R999
+[main] PARK | 3 attraction(s) registered, in registration order:
+    Ride { id R101 | Thunder Loop | operator Dr Alice Smith [101] | 4 per cycle | 1 cycle(s) run | 0 visitors waiting | 2 visitors served }
+    Show { id W201 | Aqua Circus | operator Mr Ben Carter [102] | 6 per cycle | 1 cycle(s) run | 0 visitors waiting | 2 visitors served }
+    Ride { id R103 | Sky Wheel | operator Dr Alice Smith [101] | 2 per cycle | 1 cycle(s) run | 0 visitors waiting | 1 visitor served }
+[main] PARK | seats served by each attraction:
+    R101 (Thunder Loop): 2 seat(s)
+    W201 (Aqua Circus): 2 seat(s)
+    R103 (Sky Wheel): 1 seat(s)
+    total seats across the park: 5
+[main] PARK | distinct visitors are held in a HashSet, which removed the duplicates:
+    Alice Chen [1001]
+    Bob Li [1002]
+    Chloe Ng [1003]
+[main] PARK | 3 distinct visitor(s) across the park, while the attractions admitted 5 seat(s) in total
+
+==================================================================
+PART 7 - BACKING UP AND RESTORING THE PARK
+==================================================================
+[main] OPERATOR | R301 | Ms Lila Grant [105] is now running Ferris Wheel
+[main] OPERATOR | W301 | Mr Owen Hart [106] is now running Puppet Theatre
+[main] PARK | registered Ride R301 (Ferris Wheel)
+[main] PARK | registered Show W301 (Puppet Theatre)
+[main] QUEUE | R301 | Priya Nair [2001] joined the line, position 1
+[main] QUEUE | R301 | Quinn Reed [2002] joined the line, position 2
+[main] QUEUE | R301 | Rosa Silva [2003] joined the line, position 3
+[main] QUEUE | R301 | Sol Tanaka [2004] joined the line, position 4
+[main] RUN | R301 | ride prepares to dispatch
+[main] SERVE | R301 | Priya Nair [2001] moves from the line into the visit history
+[main] SERVE | R301 | Quinn Reed [2002] moves from the line into the visit history
+[main] SERVE | R301 | Rosa Silva [2003] moves from the line into the visit history
+[main] CYCLE | R301 | cycle 1 completed, serving 3 visitors
+[main] RUN | R301 | dispatch finished, 3 visitors on board
+[main] QUEUE | W301 | Quinn Reed [2002] joined the line, position 1
+[main] QUEUE | W301 | Priya Nair [2001] joined the line, position 2
+[main] RUN | W301 | show prepares a performance
+[main] SERVE | W301 | Quinn Reed [2002] moves from the line into the visit history
+[main] SERVE | W301 | Priya Nair [2001] moves from the line into the visit history
+[main] CYCLE | W301 | cycle 1 completed, serving 2 visitors
+[main] RUN | W301 | performance finished, 2 visitors admitted
+[main] RUN | W301 | show prepares a performance
+[main] RUN | W301 | the house is empty, but the show still goes ahead and counts as a cycle
+[main] CYCLE | W301 | cycle 2 completed, serving 0 visitors
+[main] RUN | W301 | performance finished, 0 visitors admitted
+[main] BACKUP | park before saving: 2 attraction(s), seats served 5
+[main] BACKUP | saved 2 attraction(s), 2 staff member(s) and 4 visitor(s) to park-data.txt
+[main] BACKUP | park-data.txt holds 8 definition record(s) plus the queue and history references
+[main] BACKUP | save returned true
+[main] OPERATOR | R301 | Ms Lila Grant [105] is now running Ferris Wheel
+[main] OPERATOR | W301 | Mr Owen Hart [106] is now running Puppet Theatre
+[main] PARK | registered Ride R301 (Ferris Wheel)
+[main] PARK | registered Show W301 (Puppet Theatre)
+[main] QUEUE | R301 | Sol Tanaka [2004] joined the line, position 1
+[main] HISTORY | R301 | recorded Priya Nair [2001], 1 visitor in the history
+[main] HISTORY | R301 | recorded Quinn Reed [2002], 2 visitors in the history
+[main] HISTORY | R301 | recorded Rosa Silva [2003], 3 visitors in the history
+[main] HISTORY | W301 | recorded Quinn Reed [2002], 1 visitor in the history
+[main] HISTORY | W301 | recorded Priya Nair [2001], 2 visitors in the history
+[main] RESTORE | restored 2 attraction(s), 2 staff member(s) and 4 visitor(s) from park-data.txt
+[main] RESTORE | 0 line(s) could not be used and were skipped
+[main] RESTORE | comparing the saved park with the restored park
+[main] PARK | id R301 resolved to Ride Ferris Wheel
+[main] RESTORE | R301 comparison -> operator match, waiting match, history match, cycles match
+[main] RESTORE | R301 waiting line after restore: [Sol Tanaka [2004]]
+[main] RESTORE | R301 history after restore: [Priya Nair [2001], Quinn Reed [2002], Rosa Silva [2003]]
+[main] PARK | id W301 resolved to Show Puppet Theatre
+[main] RESTORE | W301 comparison -> operator match, waiting match, history match, cycles match
+[main] RESTORE | W301 waiting line after restore: (nobody)
+[main] RESTORE | W301 history after restore: [Quinn Reed [2002], Priya Nair [2001]]
+[main] RESTORE | the restored park still runs: the Ferris Wheel serves its restored queue
+[main] PARK | id R301 resolved to Ride Ferris Wheel
+[main] RUN | R301 | ride prepares to dispatch
+[main] SERVE | R301 | Sol Tanaka [2004] moves from the line into the visit history
+[main] CYCLE | R301 | cycle 2 completed, serving 1 visitor
+[main] RUN | R301 | dispatch finished, 1 visitor on board
+[main] RESTORE | seats after one more restored cycle: 4
+[main] RESTORE | a missing file must not stop the program
+[main] RESTORE | the file park-data-that-does-not-exist.txt does not exist, nothing was restored
+[main] RESTORE | load of a missing file returned null, and the program continues
+[main] RESTORE | a corrupted file must cost only the bad lines
+[main] RESTORE | a deliberately corrupted file was written to park-data-corrupted.txt
+[main] OPERATOR | R401 | Ms Mia Stone [107] is now running Rolling Hills
+[main] RESTORE | line 4 skipped: a QUEUE record needs 2 value(s) after its type, got 1
+[main] RESTORE | line 6 skipped: For input string: "thirty"
+[main] RESTORE | line 7 skipped: unknown record type 'UNKNOWN'
+[main] PARK | registered Ride R401 (Rolling Hills)
+[main] QUEUE | R401 | Nina Fox [3001] joined the line, position 1
+[main] HISTORY | R401 | recorded Nina Fox [3001], 1 visitor in the history
+[main] HISTORY | R401 | recorded Nina Fox [3001], 2 visitors in the history
+[main] RESTORE | restored 1 attraction(s), 1 staff member(s) and 1 visitor(s) from park-data-corrupted.txt
+[main] RESTORE | 3 line(s) could not be used and were skipped
+[main] RESTORE | the recovered park holds 1 attraction(s) and 2 seat(s) at R401
+
+==================================================================
+PART 8 - RUNNING THE PARK CONCURRENTLY
+==================================================================
+[main] OPERATOR | R501 | Ms Nia Patel [108] is now running Comet Coaster
+[main] OPERATOR | W501 | Mr Otto Reyes [109] is now running Night Parade
+[main] OPERATOR | R502 | Ms Nia Patel [108] is now running Carousel
+[main] QUEUE | R501 | Ana Bell [4001] joined the line, position 1
+[main] QUEUE | W501 | Fay Gray [4006] joined the line, position 1
+[main] QUEUE | R501 | Bo Chen [4002] joined the line, position 2
+[main] QUEUE | W501 | Gus Hall [4007] joined the line, position 2
+[main] QUEUE | R501 | Cid Diaz [4003] joined the line, position 3
+[main] QUEUE | W501 | Hana Ito [4008] joined the line, position 3
+[main] QUEUE | R501 | Dee Evans [4004] joined the line, position 4
+[main] QUEUE | W501 | Ian Jones [4009] joined the line, position 4
+[main] QUEUE | R501 | Eli Frost [4005] joined the line, position 5
+[main] QUEUE | W501 | Joy Kim [4010] joined the line, position 5
+[main] QUEUE | R501 | Fay Gray [4006] joined the line, position 6
+[main] QUEUE | W501 | Ken Lowe [4011] joined the line, position 6
+[main] QUEUE | R501 | Gus Hall [4007] joined the line, position 7
+[main] QUEUE | W501 | Lia Moss [4012] joined the line, position 7
+[main] QUEUE | R501 | Hana Ito [4008] joined the line, position 8
+[main] QUEUE | W501 | Max Nunez [4013] joined the line, position 8
+[main] QUEUE | R501 | Ian Jones [4009] joined the line, position 9
+[main] QUEUE | W501 | Ned Owens [4014] joined the line, position 9
+[main] QUEUE | R501 | Joy Kim [4010] joined the line, position 10
+[main] QUEUE | W501 | Ola Price [4015] joined the line, position 10
+[main] QUEUE | R502 | Pia Quinn [4016] joined the line, position 1
+[main] QUEUE | R502 | Ray Ross [4017] joined the line, position 2
+[main] QUEUE | R502 | Sam Tray [4018] joined the line, position 3
+[main] QUEUE | R502 | Tia Ueda [4019] joined the line, position 4
+[main] QUEUE | R502 | Uma Vale [4020] joined the line, position 5
+[main] MAIN | all jobs were handed to a pool of 3 worker thread(s), waiting for them to finish
+[pool-1-thread-2] WORKER | pool-1-thread-2 starts 4 cycle(s) for W501
+[pool-1-thread-1] WORKER | pool-1-thread-1 starts 4 cycle(s) for R501
+[pool-1-thread-1] RUN | R501 | ride prepares to dispatch
+[pool-1-thread-2] RUN | W501 | show prepares a performance
+[pool-1-thread-3] WORKER | pool-1-thread-3 starts 4 cycle(s) for R502
+[pool-1-thread-2] SERVE | W501 | Fay Gray [4006] moves from the line into the visit history
+[pool-1-thread-3] RUN | R502 | ride prepares to dispatch
+[pool-1-thread-2] SERVE | W501 | Gus Hall [4007] moves from the line into the visit history
+[pool-1-thread-3] SERVE | R502 | Pia Quinn [4016] moves from the line into the visit history
+[pool-1-thread-2] SERVE | W501 | Hana Ito [4008] moves from the line into the visit history
+[pool-1-thread-2] SERVE | W501 | Ian Jones [4009] moves from the line into the visit history
+[pool-1-thread-1] SERVE | R501 | Ana Bell [4001] moves from the line into the visit history
+[pool-1-thread-3] SERVE | R502 | Ray Ross [4017] moves from the line into the visit history
+[pool-1-thread-1] SERVE | R501 | Bo Chen [4002] moves from the line into the visit history
+[pool-1-thread-2] CYCLE | W501 | cycle 1 completed, serving 4 visitors
+[pool-1-thread-3] CYCLE | R502 | cycle 1 completed, serving 2 visitors
+[pool-1-thread-1] SERVE | R501 | Cid Diaz [4003] moves from the line into the visit history
+[pool-1-thread-2] RUN | W501 | performance finished, 4 visitors admitted
+[pool-1-thread-3] RUN | R502 | dispatch finished, 2 visitors on board
+[pool-1-thread-1] CYCLE | R501 | cycle 1 completed, serving 3 visitors
+[pool-1-thread-1] RUN | R501 | dispatch finished, 3 visitors on board
+[pool-1-thread-2] RUN | W501 | show prepares a performance
+[pool-1-thread-2] SERVE | W501 | Joy Kim [4010] moves from the line into the visit history
+[pool-1-thread-2] SERVE | W501 | Ken Lowe [4011] moves from the line into the visit history
+[pool-1-thread-3] RUN | R502 | ride prepares to dispatch
+[pool-1-thread-1] RUN | R501 | ride prepares to dispatch
+[pool-1-thread-3] SERVE | R502 | Sam Tray [4018] moves from the line into the visit history
+[pool-1-thread-3] SERVE | R502 | Tia Ueda [4019] moves from the line into the visit history
+[pool-1-thread-2] SERVE | W501 | Lia Moss [4012] moves from the line into the visit history
+[pool-1-thread-2] SERVE | W501 | Max Nunez [4013] moves from the line into the visit history
+[pool-1-thread-1] SERVE | R501 | Dee Evans [4004] moves from the line into the visit history
+[pool-1-thread-3] CYCLE | R502 | cycle 2 completed, serving 2 visitors
+[pool-1-thread-3] RUN | R502 | dispatch finished, 2 visitors on board
+[pool-1-thread-2] CYCLE | W501 | cycle 2 completed, serving 4 visitors
+[pool-1-thread-2] RUN | W501 | performance finished, 4 visitors admitted
+[pool-1-thread-1] SERVE | R501 | Eli Frost [4005] moves from the line into the visit history
+[pool-1-thread-3] RUN | R502 | ride prepares to dispatch
+[pool-1-thread-3] SERVE | R502 | Uma Vale [4020] moves from the line into the visit history
+[pool-1-thread-3] CYCLE | R502 | cycle 3 completed, serving 1 visitor
+[pool-1-thread-3] RUN | R502 | dispatch finished, 1 visitor on board
+[pool-1-thread-2] RUN | W501 | show prepares a performance
+[pool-1-thread-1] SERVE | R501 | Fay Gray [4006] moves from the line into the visit history
+[pool-1-thread-3] RUN | R502 | ride prepares to dispatch
+[pool-1-thread-3] RUN | R502 | refused: nobody is waiting, a ride only runs for a queue
+[pool-1-thread-2] SERVE | W501 | Ned Owens [4014] moves from the line into the visit history
+[pool-1-thread-2] SERVE | W501 | Ola Price [4015] moves from the line into the visit history
+[pool-1-thread-2] CYCLE | W501 | cycle 3 completed, serving 2 visitors
+[pool-1-thread-1] CYCLE | R501 | cycle 2 completed, serving 3 visitors
+[pool-1-thread-1] RUN | R501 | dispatch finished, 3 visitors on board
+[pool-1-thread-1] RUN | R501 | ride prepares to dispatch
+[pool-1-thread-2] RUN | W501 | performance finished, 2 visitors admitted
+[pool-1-thread-3] WORKER | pool-1-thread-3 finished R502 after serving 5 visitors
+[pool-1-thread-1] SERVE | R501 | Gus Hall [4007] moves from the line into the visit history
+[pool-1-thread-1] SERVE | R501 | Hana Ito [4008] moves from the line into the visit history
+[pool-1-thread-2] RUN | W501 | show prepares a performance
+[pool-1-thread-2] RUN | W501 | the house is empty, but the show still goes ahead and counts as a cycle
+[pool-1-thread-1] SERVE | R501 | Ian Jones [4009] moves from the line into the visit history
+[pool-1-thread-2] CYCLE | W501 | cycle 4 completed, serving 0 visitors
+[pool-1-thread-2] RUN | W501 | performance finished, 0 visitors admitted
+[pool-1-thread-1] CYCLE | R501 | cycle 3 completed, serving 3 visitors
+[pool-1-thread-2] WORKER | pool-1-thread-2 finished W501 after serving 10 visitors
+[pool-1-thread-1] RUN | R501 | dispatch finished, 3 visitors on board
+[pool-1-thread-1] RUN | R501 | ride prepares to dispatch
+[pool-1-thread-1] SERVE | R501 | Joy Kim [4010] moves from the line into the visit history
+[pool-1-thread-1] CYCLE | R501 | cycle 4 completed, serving 1 visitor
+[pool-1-thread-1] RUN | R501 | dispatch finished, 1 visitor on board
+[pool-1-thread-1] WORKER | pool-1-thread-1 finished R501 after serving 10 visitors
+[main] MAIN | every worker has finished
+    park-wide total reported by the shared counter: 25
+    seats recorded in the three histories: 25
+[main] MAIN | the two numbers agree: true
+    cycles completed by Comet Coaster: 4
+    cycles completed by Night Parade: 4
+    cycles completed by Carousel: 3
+
+End of the demonstration.
