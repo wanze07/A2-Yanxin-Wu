@@ -1,0 +1,17 @@
+# Compiled output
+bin/
+out/
+*.class
+
+# IDE and editor settings
+.vscode/
+.idea/
+*.iml
+
+# Runtime files written while the demonstration runs
+park-data.txt
+park-data-corrupted.txt
+
+# Operating system clutter
+Thumbs.db
+.DS_Store
