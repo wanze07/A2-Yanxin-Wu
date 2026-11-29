@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Assignment two demo (automatic)",
+            "request": "launch",
+            "mainClass": "AssignmentTwo",
+            "console": "integratedTerminal"
+        }
+    ]
+}
