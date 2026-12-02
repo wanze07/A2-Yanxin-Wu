@@ -1,6 +1,7 @@
 # Compiled output
 bin/
 bin-single/
+bin-standalone/
 out/
 *.class
 

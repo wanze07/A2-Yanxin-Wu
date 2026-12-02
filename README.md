@@ -182,6 +182,14 @@ actually recorded in the three histories and checking that the two agree.
 
 ## 7. How to run
 
+The same program is shipped in three shapes, and each one is complete on its own:
+
+| Shape | What it is | When to use it |
+|---|---|---|
+| `src\*.java` | the marked design, fifteen classes that refer to each other | marking the design |
+| `ThemePark.java` | all fifteen classes nested in one file | one file, nothing else |
+| `standalone\<Class>\<Class>.java` | one class per file, every class it needs copied inside | running or demonstrating a single class |
+
 From the project folder:
 
 ```
@@ -210,23 +218,59 @@ It is generated from `src` so the two versions always behave the same: the full 
 the same 401 lines. Use `src` when the design itself is being marked, and `ThemePark.java`
 when a single file is what has to be run or pasted in.
 
-### Run one part on its own
+### Every class file on its own: `standalone\`
 
-Every part has its own entry point, so a single part can be shown without the other seven:
+The marked design is the set of fifteen classes in `src`, and those classes refer to each
+other — that is what inheritance and composition mean. To make each class demonstrable
+without the other fourteen, `standalone\` holds one folder per class, and inside each folder
+there is exactly one `.java` file that already contains every class it needs:
 
 ```
-java -cp bin Part1        Part 1 - the park's people
-java -cp bin Part2        Part 2 - the park's attractions
-java -cp bin Part3        Part 3 - the waiting line
-java -cp bin Part4        Part 4 - the visit history
-java -cp bin Part5        Part 5 - operating an attraction
-java -cp bin Part6        Part 6 - managing the park
-java -cp bin Part7        Part 7 - backing up and restoring
-java -cp bin Part8        Part 8 - running the park concurrently
+standalone\
+├── Ride\Ride.java
+├── Show\Show.java
+├── Staff\Staff.java
+├── Visitor\Visitor.java
+├── Toilet\Toilet.java
+├── Person\Person.java
+├── Inspectable\Inspectable.java
+├── Attraction\Attraction.java
+├── ParkManager\ParkManager.java
+├── ParkStorage\ParkStorage.java
+├── AttractionRunner\AttractionRunner.java
+├── VisitorCounter\VisitorCounter.java
+├── Output\Output.java
+├── FrontDesk\FrontDesk.java
+└── AssignmentTwo\AssignmentTwo.java
 ```
 
-`AssignmentTwo` accepts the same choice as an argument, which is useful when a single
-`main` is configured:
+Each of those files is a finished program: delete the other fourteen folders, keep only
+`Ride\Ride.java`, and it still compiles and still reads typing from the keyboard.
+
+```
+cd standalone\Ride
+javac --release 17 -encoding UTF-8 Ride.java
+java Ride
+```
+
+The file works the same way for every class:
+
+- the class being demonstrated is the public class, and its `main` is at the bottom;
+- the classes it needs are copied in below it as package-private classes, with their real
+  names, fields, methods, inheritance and interfaces, so the design shown is the design in
+  `src`;
+- one small helper, `Ask`, reads each answer as a whole line so a name may contain a space,
+  an empty line accepts the default in the square brackets, and the end of the input simply
+  finishes the session instead of throwing;
+- `java X` on its own runs a scripted demonstration *and* accepts typed commands where the
+  class has a menu, so the same file can be shown passively or driven by hand.
+
+Because two copies of a class cannot share one folder, keep each file in its own folder —
+compiling two of them together in the same directory is the only thing this layout asks you
+not to do.
+
+`AssignmentTwo` accepts a part number too, which is useful when a single `main` is
+configured:
 
 ```
 java -cp bin AssignmentTwo 5          just part 5
@@ -278,9 +322,10 @@ for inspection, or an attraction that has not been registered yet.
 ### In an editor
 
 In VS Code, the task **Build all sources** compiles with the same flags, **Run assignment
-demo (automatic)** builds first and then runs `AssignmentTwo`, **Run front desk (typing)**
-opens `FrontDesk`, and **Run one part (asks for the number)** runs whichever part is typed
-in. In IntelliJ IDEA, run `AssignmentTwo` directly; the project SDK must be 17 or newer.
+demo (automatic)** builds first and then runs `AssignmentTwo`, and **Run front desk (typing)**
+opens `FrontDesk`. To run one class on its own, open the file in `standalone\` and use
+**Run single class on its own (asks for the class)**. In IntelliJ IDEA, run `AssignmentTwo`
+directly; the project SDK must be 17 or newer.
 
 `sample-output.txt` is the complete console output of the run, captured from the code in
 this repository.

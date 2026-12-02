@@ -56,16 +56,31 @@
             "problemMatcher": []
         },
         {
-            "label": "Run one part (asks for the number)",
+            "label": "Build one standalone class (asks for the class)",
+            "type": "shell",
+            "command": "javac",
+            "args": [
+                "--release",
+                "17",
+                "-encoding",
+                "UTF-8",
+                "-Xlint:all",
+                "-d",
+                "bin-standalone",
+                "standalone\\${input:className}\\${input:className}.java"
+            ],
+            "problemMatcher": "$javac"
+        },
+        {
+            "label": "Run single class on its own (asks for the class)",
             "type": "shell",
             "command": "java",
             "args": [
                 "-cp",
-                "bin",
-                "AssignmentTwo",
-                "${input:partNumber}"
+                "bin-standalone",
+                "${input:className}"
             ],
-            "dependsOn": "Build all sources",
+            "dependsOn": "Build one standalone class (asks for the class)",
             "presentation": {
                 "reveal": "always",
                 "panel": "dedicated",
@@ -98,9 +113,10 @@
     ],
     "inputs": [
         {
-            "id": "partNumber",
+            "id": "className",
             "type": "promptString",
-            "description": "Which part of the brief, 1 to 8?"
+            "description": "Which class file to run on its own, for example Ride, Show, FrontDesk, AssignmentTwo",
+            "default": "Ride"
         }
     ]
 }

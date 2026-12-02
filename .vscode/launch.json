@@ -14,13 +14,7 @@
             "request": "launch",
             "mainClass": "FrontDesk",
             "console": "integratedTerminal"
-        },
-        {
-            "type": "java",
-            "name": "Part 8 concurrent demonstration",
-            "request": "launch",
-            "mainClass": "Part8",
-            "console": "integratedTerminal"
         }
+
     ]
 }
