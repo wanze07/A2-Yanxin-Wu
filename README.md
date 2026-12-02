@@ -19,7 +19,7 @@ the state of the whole park.
 The scripted run needs nobody at the keyboard, which is what makes the output reproducible.
 The same classes are also drivable by hand: `FrontDesk` is a typing session where the
 visitors, the staff, the rides, the shows and the toilets are entered one answer at a time,
-and `Part1` to `Part8` each run one part of the brief on its own (see section 7).
+and every class is also shipped as a single self-contained file in standalone\ (see section 7).
 
 `main` is split into eight sections with banner comments, one per part of the brief:
 
@@ -58,7 +58,7 @@ VisitorCounter     thread-safe park-wide total of visitors served
 Output             log line formatting and section banners
 AssignmentTwo      the eight demonstrations, and the launcher for them
 FrontDesk          the typing front desk: the same objects driven by hand
-Part1 ... Part8    one small main per part, so each part runs on its own
+standalone\        the same fifteen classes, one file per class, each complete alone
 ThemePark          all of the above nested in one source file, runnable alone
 ```
 
@@ -350,7 +350,7 @@ this repository.
 | Seats per attraction and distinct visitors park-wide | `ParkManager.getSeatCountFor`, `collectDistinctVisitors` |
 | Save and restore with graceful failures | `ParkStorage` |
 | Concurrent cycles with a correct shared total | `AttractionRunner`, `ExecutorService`, `VisitorCounter` |
-| Each part runnable on its own | `Part1` to `Part8`, each with its own `main` |
+| Each class runnable on its own | `standalone\<Class>\<Class>.java`, one complete file per class |
 | Values entered by hand instead of hard coded | `FrontDesk`, a typing session with a numbered menu |
 | Javadoc on every class and method, plus inline comments | the whole `src` folder |
 
