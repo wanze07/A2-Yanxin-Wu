@@ -59,6 +59,7 @@ Output             log line formatting and section banners
 AssignmentTwo      the eight demonstrations, and the launcher for them
 FrontDesk          the typing front desk: the same objects driven by hand
 Part1 ... Part8    one small main per part, so each part runs on its own
+ThemePark          all of the above nested in one source file, runnable alone
 ```
 
 ### Why the classes are shaped this way
@@ -191,6 +192,23 @@ java -cp bin AssignmentTwo
 `--release 17` matters on this machine: the installed JDK 27 would otherwise emit class
 files that the VS Code Java extension's runtime cannot load
 (`UnsupportedClassVersionError`, class file 69 versus 71).
+
+### One file, no build folder: `ThemePark.java`
+
+`ThemePark.java` in the project root is the whole assignment in a single source file.
+Every class of the multi-file project is nested inside it, unchanged, so it needs no other
+file and no class path:
+
+```
+javac ThemePark.java
+java ThemePark                 all eight parts
+java ThemePark 3               just part 3
+java ThemePark interactive     the typing front desk
+```
+
+It is generated from `src` so the two versions always behave the same: the full run prints
+the same 401 lines. Use `src` when the design itself is being marked, and `ThemePark.java`
+when a single file is what has to be run or pasted in.
 
 ### Run one part on its own
 

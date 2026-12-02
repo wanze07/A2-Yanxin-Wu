@@ -72,6 +72,28 @@
                 "clear": true
             },
             "problemMatcher": []
+        },
+        {
+            "label": "Run single file (ThemePark.java)",
+            "type": "shell",
+            "command": "sh",
+            "args": [
+                "-c",
+                "javac --release 17 -encoding UTF-8 -d bin-single ThemePark.java && java -cp bin-single ThemePark"
+            ],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "windows": {
+                "command": "cmd",
+                "args": [
+                    "/c",
+                    "javac --release 17 -encoding UTF-8 -d bin-single ThemePark.java && java -cp bin-single ThemePark"
+                ]
+            },
+            "problemMatcher": []
         }
     ],
     "inputs": [
