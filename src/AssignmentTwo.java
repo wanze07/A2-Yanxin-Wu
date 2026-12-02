@@ -6,6 +6,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Scanner;
 import java.util.Set;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
@@ -34,21 +35,31 @@ public class AssignmentTwo {
     }
 
     /**
-     * Runs the demonstrations.
+     * Runs the program.
      *
-     * <p>With no argument the eight sections run in order, which is what produces
-     * {@code sample-output.txt}. A single number runs just that section, so each part of
-     * the brief can be shown on its own, and {@code interactive} (or {@code desk}) opens
-     * the typing front desk instead.</p>
+     * <p>Started with no argument at a keyboard, the program first asks what to do: the
+     * eight demonstrations, the staff front desk where everything is typed in, or one
+     * part on its own. When the output is redirected or piped there is nobody to answer,
+     * so the eight demonstrations run straight away, which is what produces
+     * {@code sample-output.txt}.</p>
      *
-     * @param args optionally one part number from 1 to 8, or {@code interactive}
+     * <p>An argument skips the question: a number runs that part, {@code interactive}
+     * opens the front desk, and {@code menu} forces the question even when the output is
+     * redirected.</p>
+     *
+     * @param args optionally one part number from 1 to 8, {@code interactive}, or
+     *             {@code menu}
      */
     public static void main(String[] args) {
         if (args.length > 0) {
             String requested = args[0].trim().toLowerCase();
             if (requested.equals("interactive") || requested.equals("i")
                     || requested.equals("desk")) {
-                FrontDesk.main(new String[0]);
+                FrontDesk.run(new Scanner(System.in));
+                return;
+            }
+            if (requested.equals("menu") || requested.equals("m")) {
+                startMenu(new Scanner(System.in));
                 return;
             }
             int part = toPartNumber(requested);
@@ -56,11 +67,88 @@ public class AssignmentTwo {
                 runPart(part);
                 return;
             }
-            System.out.println("Usage: java -cp bin AssignmentTwo [1-8 | interactive]");
+            System.out.println("Usage: java -cp bin AssignmentTwo [1-8 | interactive | menu]");
             System.out.println("Nothing was run, because '" + args[0] + "' is not a choice.");
             return;
         }
-        runAllParts();
+        if (hasLiveKeyboard()) {
+            startMenu(new Scanner(System.in));
+        } else {
+            runAllParts();
+        }
+    }
+
+    /**
+     * Reports whether a person is there to answer a question.
+     *
+     * <p>{@code System.console()} is null whenever the output is redirected, piped or run
+     * from a task that has no terminal attached, which is exactly when a menu would only
+     * hang or print noise.</p>
+     *
+     * @return true when the program is talking to a keyboard and a screen
+     */
+    private static boolean hasLiveKeyboard() {
+        return System.console() != null;
+    }
+
+    /**
+     * Offers the three ways of running the program and keeps offering them until the user
+     * quits, so the automatic demonstration and the typing front desk can both be shown in
+     * one session.
+     *
+     * @param input the reader the menu and the front desk share
+     */
+    private static void startMenu(Scanner input) {
+        boolean open = true;
+        while (open) {
+            System.out.println();
+            Output.banner("PROG2004 ASSESSMENT 2 - THEME PARK SYSTEM");
+            System.out.println("  Yanxin Wu - 25259450");
+            System.out.println("  1  Run the eight demonstrations automatically");
+            System.out.println("  2  Open the staff front desk (type visitors, staff, rides)");
+            System.out.println("  3  Run one part of the brief (1-8)");
+            System.out.println("  0  Quit");
+            String choice = readAnswer(input, "choice [1]: ", "1");
+            switch (choice) {
+                case "1" -> runAllParts();
+                case "2" -> FrontDesk.run(input);
+                case "3" -> {
+                    int part = toPartNumber(readAnswer(input, "which part (1-8) [1]: ", "1"));
+                    if (part >= 1 && part <= 8) {
+                        runPart(part);
+                    } else {
+                        Output.log("no such part: " + part);
+                    }
+                }
+                case "0" -> {
+                    open = false;
+                    System.out.println();
+                    System.out.println("Program closed.");
+                }
+                default -> Output.log("no such choice: " + choice);
+            }
+            if (!input.hasNextLine()) {
+                open = false;
+            }
+        }
+    }
+
+    /**
+     * Reads one answer and falls back on a default when the line is empty or the input ends.
+     *
+     * @param input    where the answer comes from
+     * @param prompt   the question shown before reading
+     * @param fallback the answer used when nothing usable was typed
+     * @return the trimmed answer, or the default, never null
+     */
+    private static String readAnswer(Scanner input, String prompt, String fallback) {
+        System.out.print(prompt);
+        if (!input.hasNextLine()) {
+            System.out.println();
+            return fallback;
+        }
+        String answer = input.nextLine().trim();
+        return answer.isEmpty() ? fallback : answer;
     }
 
     /**

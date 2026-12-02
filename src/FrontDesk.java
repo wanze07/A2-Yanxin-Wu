@@ -49,25 +49,39 @@ public class FrontDesk {
     private final VisitorCounter counter = new VisitorCounter();
 
     /** Reads the typed input one whole line at a time. */
-    private final Scanner input = new Scanner(System.in);
+    private final Scanner input;
 
     /** Set to false when the input ends or the user asks to quit. */
     private boolean running = true;
 
     /**
-     * Utility class: the front desk only needs {@code main}.
+     * Builds a front desk that reads from the supplied source of input.
+     *
+     * @param input where the typed answers come from, never null
      */
-    private FrontDesk() {
-        // no instances required outside main
+    private FrontDesk(Scanner input) {
+        this.input = input;
     }
 
     /**
-     * Starts the front desk and keeps it running until the user quits.
+     * Starts the front desk with its own reader on the keyboard.
      *
      * @param args not used
      */
     public static void main(String[] args) {
-        new FrontDesk().serve();
+        run(new Scanner(System.in));
+    }
+
+    /**
+     * Runs one front desk session on a reader the caller already owns.
+     *
+     * <p>The reader is shared rather than recreated so the caller can offer a menu of its
+     * own before and after the session without losing typed characters.</p>
+     *
+     * @param input the reader the session takes its answers from
+     */
+    public static void run(Scanner input) {
+        new FrontDesk(input).serve();
     }
 
     // ------------------------------------------------------------------------------------

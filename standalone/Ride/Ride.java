@@ -37,6 +37,16 @@ final class Ask {
     }
 
     /**
+     * Hands out the shared reader, so a class that reads for itself does not open a second
+     * reader and swallow characters the first one has already buffered.
+     *
+     * @return the one reader on the keyboard
+     */
+    static java.util.Scanner scanner() {
+        return READER;
+    }
+
+    /**
      * Prints a prompt and reads one line.
      *
      * @param prompt the text shown to the user

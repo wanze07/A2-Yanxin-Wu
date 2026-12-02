@@ -201,6 +201,37 @@ java -cp bin AssignmentTwo
 files that the VS Code Java extension's runtime cannot load
 (`UnsupportedClassVersionError`, class file 69 versus 71).
 
+### Start it, then choose
+
+Run in a terminal and the program asks what to do before anything happens:
+
+```
+java -cp bin AssignmentTwo
+
+  1  Run the eight demonstrations automatically
+  2  Open the staff front desk (type visitors, staff, rides)
+  3  Run one part of the brief (1-8)
+  0  Quit
+choice [1]:
+```
+
+`2` is the mode a member of staff uses: every visitor, staff member, ride, show and toilet is
+typed in, and the session keeps those objects so they can be queued, run, inspected, saved
+and loaded. Closing the front desk returns to this menu, so the automatic demonstration and
+the typing session can both be shown in the same sitting.
+
+When the output is redirected or piped there is nobody to answer, so the eight
+demonstrations run straight away — that is what produces `sample-output.txt`. The same
+choice can also be given on the command line:
+
+```
+java -cp bin AssignmentTwo            the menu (all eight parts when the output is piped)
+java -cp bin AssignmentTwo 3          just part 3
+java -cp bin AssignmentTwo interactive   the staff front desk, no menu
+java -cp bin AssignmentTwo menu       the menu even when the output is redirected
+java -cp bin FrontDesk                the staff front desk on its own
+```
+
 ### One file, no build folder: `ThemePark.java`
 
 `ThemePark.java` in the project root is the whole assignment in a single source file.
@@ -209,9 +240,9 @@ file and no class path:
 
 ```
 javac ThemePark.java
-java ThemePark                 all eight parts
+java ThemePark                 the menu (all eight parts when the output is piped)
 java ThemePark 3               just part 3
-java ThemePark interactive     the typing front desk
+java ThemePark interactive     the staff front desk, no menu
 ```
 
 It is generated from `src` so the two versions always behave the same: the full run prints
