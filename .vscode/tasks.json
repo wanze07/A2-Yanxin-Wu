@@ -37,6 +37,48 @@
                 "clear": true
             },
             "problemMatcher": []
+        },
+        {
+            "label": "Run front desk (typing)",
+            "type": "shell",
+            "command": "java",
+            "args": [
+                "-cp",
+                "bin",
+                "FrontDesk"
+            ],
+            "dependsOn": "Build all sources",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": []
+        },
+        {
+            "label": "Run one part (asks for the number)",
+            "type": "shell",
+            "command": "java",
+            "args": [
+                "-cp",
+                "bin",
+                "AssignmentTwo",
+                "${input:partNumber}"
+            ],
+            "dependsOn": "Build all sources",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": []
+        }
+    ],
+    "inputs": [
+        {
+            "id": "partNumber",
+            "type": "promptString",
+            "description": "Which part of the brief, 1 to 8?"
         }
     ]
 }

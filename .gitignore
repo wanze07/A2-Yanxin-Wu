@@ -10,6 +10,10 @@ out/
 # Runtime files written while the demonstration runs
 park-data.txt
 park-data-corrupted.txt
+park-desk-test.txt
+
+# A duplicate copy of a source file must never be compiled with the real one
+copy-backup/
 
 # Operating system clutter
 Thumbs.db

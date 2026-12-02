@@ -323,73 +323,73 @@ PART 8 - RUNNING THE PARK CONCURRENTLY
 [main] QUEUE | R502 | Tia Ueda [4019] joined the line, position 4
 [main] QUEUE | R502 | Uma Vale [4020] joined the line, position 5
 [main] MAIN | all jobs were handed to a pool of 3 worker thread(s), waiting for them to finish
-[pool-1-thread-2] WORKER | pool-1-thread-2 starts 4 cycle(s) for W501
-[pool-1-thread-1] WORKER | pool-1-thread-1 starts 4 cycle(s) for R501
-[pool-1-thread-1] RUN | R501 | ride prepares to dispatch
-[pool-1-thread-2] RUN | W501 | show prepares a performance
 [pool-1-thread-3] WORKER | pool-1-thread-3 starts 4 cycle(s) for R502
-[pool-1-thread-2] SERVE | W501 | Fay Gray [4006] moves from the line into the visit history
 [pool-1-thread-3] RUN | R502 | ride prepares to dispatch
+[pool-1-thread-2] WORKER | pool-1-thread-2 starts 4 cycle(s) for W501
+[pool-1-thread-2] RUN | W501 | show prepares a performance
+[pool-1-thread-1] WORKER | pool-1-thread-1 starts 4 cycle(s) for R501
+[pool-1-thread-2] SERVE | W501 | Fay Gray [4006] moves from the line into the visit history
+[pool-1-thread-1] RUN | R501 | ride prepares to dispatch
 [pool-1-thread-2] SERVE | W501 | Gus Hall [4007] moves from the line into the visit history
-[pool-1-thread-3] SERVE | R502 | Pia Quinn [4016] moves from the line into the visit history
-[pool-1-thread-2] SERVE | W501 | Hana Ito [4008] moves from the line into the visit history
-[pool-1-thread-2] SERVE | W501 | Ian Jones [4009] moves from the line into the visit history
 [pool-1-thread-1] SERVE | R501 | Ana Bell [4001] moves from the line into the visit history
-[pool-1-thread-3] SERVE | R502 | Ray Ross [4017] moves from the line into the visit history
+[pool-1-thread-2] SERVE | W501 | Hana Ito [4008] moves from the line into the visit history
 [pool-1-thread-1] SERVE | R501 | Bo Chen [4002] moves from the line into the visit history
-[pool-1-thread-2] CYCLE | W501 | cycle 1 completed, serving 4 visitors
-[pool-1-thread-3] CYCLE | R502 | cycle 1 completed, serving 2 visitors
+[pool-1-thread-2] SERVE | W501 | Ian Jones [4009] moves from the line into the visit history
 [pool-1-thread-1] SERVE | R501 | Cid Diaz [4003] moves from the line into the visit history
-[pool-1-thread-2] RUN | W501 | performance finished, 4 visitors admitted
-[pool-1-thread-3] RUN | R502 | dispatch finished, 2 visitors on board
+[pool-1-thread-2] CYCLE | W501 | cycle 1 completed, serving 4 visitors
 [pool-1-thread-1] CYCLE | R501 | cycle 1 completed, serving 3 visitors
+[pool-1-thread-2] RUN | W501 | performance finished, 4 visitors admitted
 [pool-1-thread-1] RUN | R501 | dispatch finished, 3 visitors on board
+[pool-1-thread-3] SERVE | R502 | Pia Quinn [4016] moves from the line into the visit history
+[pool-1-thread-1] RUN | R501 | ride prepares to dispatch
 [pool-1-thread-2] RUN | W501 | show prepares a performance
 [pool-1-thread-2] SERVE | W501 | Joy Kim [4010] moves from the line into the visit history
 [pool-1-thread-2] SERVE | W501 | Ken Lowe [4011] moves from the line into the visit history
-[pool-1-thread-3] RUN | R502 | ride prepares to dispatch
-[pool-1-thread-1] RUN | R501 | ride prepares to dispatch
-[pool-1-thread-3] SERVE | R502 | Sam Tray [4018] moves from the line into the visit history
-[pool-1-thread-3] SERVE | R502 | Tia Ueda [4019] moves from the line into the visit history
 [pool-1-thread-2] SERVE | W501 | Lia Moss [4012] moves from the line into the visit history
 [pool-1-thread-2] SERVE | W501 | Max Nunez [4013] moves from the line into the visit history
-[pool-1-thread-1] SERVE | R501 | Dee Evans [4004] moves from the line into the visit history
-[pool-1-thread-3] CYCLE | R502 | cycle 2 completed, serving 2 visitors
-[pool-1-thread-3] RUN | R502 | dispatch finished, 2 visitors on board
 [pool-1-thread-2] CYCLE | W501 | cycle 2 completed, serving 4 visitors
 [pool-1-thread-2] RUN | W501 | performance finished, 4 visitors admitted
-[pool-1-thread-1] SERVE | R501 | Eli Frost [4005] moves from the line into the visit history
-[pool-1-thread-3] RUN | R502 | ride prepares to dispatch
-[pool-1-thread-3] SERVE | R502 | Uma Vale [4020] moves from the line into the visit history
-[pool-1-thread-3] CYCLE | R502 | cycle 3 completed, serving 1 visitor
-[pool-1-thread-3] RUN | R502 | dispatch finished, 1 visitor on board
 [pool-1-thread-2] RUN | W501 | show prepares a performance
+[pool-1-thread-3] SERVE | R502 | Ray Ross [4017] moves from the line into the visit history
+[pool-1-thread-1] SERVE | R501 | Dee Evans [4004] moves from the line into the visit history
+[pool-1-thread-1] SERVE | R501 | Eli Frost [4005] moves from the line into the visit history
 [pool-1-thread-1] SERVE | R501 | Fay Gray [4006] moves from the line into the visit history
-[pool-1-thread-3] RUN | R502 | ride prepares to dispatch
-[pool-1-thread-3] RUN | R502 | refused: nobody is waiting, a ride only runs for a queue
 [pool-1-thread-2] SERVE | W501 | Ned Owens [4014] moves from the line into the visit history
 [pool-1-thread-2] SERVE | W501 | Ola Price [4015] moves from the line into the visit history
-[pool-1-thread-2] CYCLE | W501 | cycle 3 completed, serving 2 visitors
+[pool-1-thread-3] CYCLE | R502 | cycle 1 completed, serving 2 visitors
+[pool-1-thread-3] RUN | R502 | dispatch finished, 2 visitors on board
 [pool-1-thread-1] CYCLE | R501 | cycle 2 completed, serving 3 visitors
-[pool-1-thread-1] RUN | R501 | dispatch finished, 3 visitors on board
-[pool-1-thread-1] RUN | R501 | ride prepares to dispatch
+[pool-1-thread-2] CYCLE | W501 | cycle 3 completed, serving 2 visitors
 [pool-1-thread-2] RUN | W501 | performance finished, 2 visitors admitted
-[pool-1-thread-3] WORKER | pool-1-thread-3 finished R502 after serving 5 visitors
-[pool-1-thread-1] SERVE | R501 | Gus Hall [4007] moves from the line into the visit history
-[pool-1-thread-1] SERVE | R501 | Hana Ito [4008] moves from the line into the visit history
 [pool-1-thread-2] RUN | W501 | show prepares a performance
 [pool-1-thread-2] RUN | W501 | the house is empty, but the show still goes ahead and counts as a cycle
-[pool-1-thread-1] SERVE | R501 | Ian Jones [4009] moves from the line into the visit history
 [pool-1-thread-2] CYCLE | W501 | cycle 4 completed, serving 0 visitors
 [pool-1-thread-2] RUN | W501 | performance finished, 0 visitors admitted
-[pool-1-thread-1] CYCLE | R501 | cycle 3 completed, serving 3 visitors
-[pool-1-thread-2] WORKER | pool-1-thread-2 finished W501 after serving 10 visitors
+[pool-1-thread-3] RUN | R502 | ride prepares to dispatch
 [pool-1-thread-1] RUN | R501 | dispatch finished, 3 visitors on board
 [pool-1-thread-1] RUN | R501 | ride prepares to dispatch
+[pool-1-thread-2] WORKER | pool-1-thread-2 finished W501 after serving 10 visitors
+[pool-1-thread-3] SERVE | R502 | Sam Tray [4018] moves from the line into the visit history
+[pool-1-thread-1] SERVE | R501 | Gus Hall [4007] moves from the line into the visit history
+[pool-1-thread-1] SERVE | R501 | Hana Ito [4008] moves from the line into the visit history
+[pool-1-thread-1] SERVE | R501 | Ian Jones [4009] moves from the line into the visit history
+[pool-1-thread-1] CYCLE | R501 | cycle 3 completed, serving 3 visitors
+[pool-1-thread-3] SERVE | R502 | Tia Ueda [4019] moves from the line into the visit history
+[pool-1-thread-1] RUN | R501 | dispatch finished, 3 visitors on board
+[pool-1-thread-3] CYCLE | R502 | cycle 2 completed, serving 2 visitors
+[pool-1-thread-1] RUN | R501 | ride prepares to dispatch
+[pool-1-thread-3] RUN | R502 | dispatch finished, 2 visitors on board
 [pool-1-thread-1] SERVE | R501 | Joy Kim [4010] moves from the line into the visit history
 [pool-1-thread-1] CYCLE | R501 | cycle 4 completed, serving 1 visitor
+[pool-1-thread-3] RUN | R502 | ride prepares to dispatch
+[pool-1-thread-3] SERVE | R502 | Uma Vale [4020] moves from the line into the visit history
 [pool-1-thread-1] RUN | R501 | dispatch finished, 1 visitor on board
 [pool-1-thread-1] WORKER | pool-1-thread-1 finished R501 after serving 10 visitors
+[pool-1-thread-3] CYCLE | R502 | cycle 3 completed, serving 1 visitor
+[pool-1-thread-3] RUN | R502 | dispatch finished, 1 visitor on board
+[pool-1-thread-3] RUN | R502 | ride prepares to dispatch
+[pool-1-thread-3] RUN | R502 | refused: nobody is waiting, a ride only runs for a queue
+[pool-1-thread-3] WORKER | pool-1-thread-3 finished R502 after serving 5 visitors
 [main] MAIN | every worker has finished
     park-wide total reported by the shared counter: 25
     seats recorded in the three histories: 25

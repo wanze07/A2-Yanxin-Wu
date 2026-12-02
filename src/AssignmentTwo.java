@@ -34,21 +34,77 @@ public class AssignmentTwo {
     }
 
     /**
-     * Runs the eight demonstrations.
+     * Runs the demonstrations.
      *
-     * @param args not used
+     * <p>With no argument the eight sections run in order, which is what produces
+     * {@code sample-output.txt}. A single number runs just that section, so each part of
+     * the brief can be shown on its own, and {@code interactive} (or {@code desk}) opens
+     * the typing front desk instead.</p>
+     *
+     * @param args optionally one part number from 1 to 8, or {@code interactive}
      */
     public static void main(String[] args) {
-        demonstratePeople();
-        demonstrateAttractions();
-        demonstrateWaitingLine();
-        demonstrateVisitHistory();
-        demonstrateOperatingAnAttraction();
-        demonstrateParkManagement();
-        demonstrateBackupAndRestore();
-        demonstrateConcurrentRunning();
+        if (args.length > 0) {
+            String requested = args[0].trim().toLowerCase();
+            if (requested.equals("interactive") || requested.equals("i")
+                    || requested.equals("desk")) {
+                FrontDesk.main(new String[0]);
+                return;
+            }
+            int part = toPartNumber(requested);
+            if (part >= 1 && part <= 8) {
+                runPart(part);
+                return;
+            }
+            System.out.println("Usage: java -cp bin AssignmentTwo [1-8 | interactive]");
+            System.out.println("Nothing was run, because '" + args[0] + "' is not a choice.");
+            return;
+        }
+        runAllParts();
+    }
+
+    /**
+     * Runs the eight demonstrations in the order of the brief.
+     */
+    public static void runAllParts() {
+        for (int part = 1; part <= 8; part++) {
+            runPart(part);
+        }
         System.out.println();
         System.out.println("End of the demonstration.");
+    }
+
+    /**
+     * Runs one part of the brief on its own.
+     *
+     * @param part the part number, from 1 to 8
+     */
+    public static void runPart(int part) {
+        switch (part) {
+            case 1 -> demonstratePeople();
+            case 2 -> demonstrateAttractions();
+            case 3 -> demonstrateWaitingLine();
+            case 4 -> demonstrateVisitHistory();
+            case 5 -> demonstrateOperatingAnAttraction();
+            case 6 -> demonstrateParkManagement();
+            case 7 -> demonstrateBackupAndRestore();
+            case 8 -> demonstrateConcurrentRunning();
+            default -> throw new IllegalArgumentException("No such part: " + part);
+        }
+    }
+
+    /**
+     * Turns the text typed on the command line into a part number.
+     *
+     * @param text what the user typed
+     * @return the number, or 0 when the text is not a number
+     */
+    private static int toPartNumber(String text) {
+        try {
+            return Integer.parseInt(text);
+        } catch (NumberFormatException notANumber) {
+            return 0;
+        }
     }
 
     // ------------------------------------------------------------------------------------
@@ -59,7 +115,7 @@ public class AssignmentTwo {
      * Creates staff and visitors, prints them, checks that an invalid object is refused,
      * and shows visitors ordered by age.
      */
-    private static void demonstratePeople() {
+    public static void demonstratePeople() {
         Output.banner("PART 1 - MODELLING THE PARK'S PEOPLE");
 
         Staff rideOperator = new Staff("101", "Dr Alice Smith", 41, "Ride Operator");
@@ -110,7 +166,7 @@ public class AssignmentTwo {
      * Creates a ride, a show and a toilet, assigns and removes an operator, and has a
      * staff member inspect a ride and a toilet while showing the object is closed.
      */
-    private static void demonstrateAttractions() {
+    public static void demonstrateAttractions() {
         Output.banner("PART 2 - MODELLING THE PARK'S ATTRACTIONS");
 
         Staff rideOperator = new Staff("101", "Dr Alice Smith", 41, "Ride Operator");
@@ -155,7 +211,7 @@ public class AssignmentTwo {
      * Adds visitors to a line, displays the line, serves the visitor at the front, and
      * displays the line again.
      */
-    private static void demonstrateWaitingLine() {
+    public static void demonstrateWaitingLine() {
         Output.banner("PART 3 - THE WAITING LINE");
 
         Staff rideOperator = new Staff("101", "Dr Alice Smith", 41, "Ride Operator");
@@ -190,7 +246,7 @@ public class AssignmentTwo {
      * Records visitors in a history, looks one up, reports the count, and displays the
      * history in service order, by age, and by name then id.
      */
-    private static void demonstrateVisitHistory() {
+    public static void demonstrateVisitHistory() {
         Output.banner("PART 4 - THE VISIT HISTORY");
 
         Show aquaCircus = new Show("W201", "Aqua Circus", 6);
@@ -223,7 +279,7 @@ public class AssignmentTwo {
      * Runs cycles on a ride and a show, including the ride refusing to run with an empty
      * queue and while closed for inspection, and the show performing to an empty house.
      */
-    private static void demonstrateOperatingAnAttraction() {
+    public static void demonstrateOperatingAnAttraction() {
         Output.banner("PART 5 - OPERATING AN ATTRACTION");
 
         Staff rideOperator = new Staff("103", "Ms Cara Doyle", 29, "Ride Operator");
@@ -293,7 +349,7 @@ public class AssignmentTwo {
      * Registers several attractions, looks one up by identifier, reports seats per
      * attraction and counts the distinct visitors across the park.
      */
-    private static void demonstrateParkManagement() {
+    public static void demonstrateParkManagement() {
         Output.banner("PART 6 - MANAGING THE PARK");
 
         Staff rideOperator = new Staff("101", "Dr Alice Smith", 41, "Ride Operator");
@@ -354,7 +410,7 @@ public class AssignmentTwo {
      * Builds a park, saves it, restores it into a fresh park and compares the results, then
      * shows the program surviving a missing file and a corrupted file.
      */
-    private static void demonstrateBackupAndRestore() {
+    public static void demonstrateBackupAndRestore() {
         Output.banner("PART 7 - BACKING UP AND RESTORING THE PARK");
 
         Staff rideOperator = new Staff("105", "Ms Lila Grant", 38, "Ride Operator");
@@ -490,7 +546,7 @@ public class AssignmentTwo {
      * Runs several attractions at the same time on a thread pool, waits for them all to
      * finish, and reports the park-wide total.
      */
-    private static void demonstrateConcurrentRunning() {
+    public static void demonstrateConcurrentRunning() {
         Output.banner("PART 8 - RUNNING THE PARK CONCURRENTLY");
 
         Staff rideOperator = new Staff("108", "Ms Nia Patel", 31, "Ride Operator");

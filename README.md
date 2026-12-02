@@ -16,6 +16,11 @@ simulation: it creates the objects, exercises their behaviour, and prints what h
 Every method that changes something prints a log line, so the console output alone shows
 the state of the whole park.
 
+The scripted run needs nobody at the keyboard, which is what makes the output reproducible.
+The same classes are also drivable by hand: `FrontDesk` is a typing session where the
+visitors, the staff, the rides, the shows and the toilets are entered one answer at a time,
+and `Part1` to `Part8` each run one part of the brief on its own (see section 7).
+
 `main` is split into eight sections with banner comments, one per part of the brief:
 
 | Section | What it demonstrates |
@@ -51,7 +56,9 @@ ParkStorage        save to / load from one text file
 AttractionRunner   one attraction's cycles as a job for a thread pool
 VisitorCounter     thread-safe park-wide total of visitors served
 Output             log line formatting and section banners
-AssignmentTwo      the eight demonstrations
+AssignmentTwo      the eight demonstrations, and the launcher for them
+FrontDesk          the typing front desk: the same objects driven by hand
+Part1 ... Part8    one small main per part, so each part runs on its own
 ```
 
 ### Why the classes are shaped this way
@@ -185,10 +192,77 @@ java -cp bin AssignmentTwo
 files that the VS Code Java extension's runtime cannot load
 (`UnsupportedClassVersionError`, class file 69 versus 71).
 
-In VS Code, the task **Build all sources** compiles with the same flags, and
-**Run assignment demo (automatic)** builds first and then runs `AssignmentTwo` in a
-dedicated terminal. In IntelliJ IDEA, run `AssignmentTwo` directly; the project SDK must be
-17 or newer.
+### Run one part on its own
+
+Every part has its own entry point, so a single part can be shown without the other seven:
+
+```
+java -cp bin Part1        Part 1 - the park's people
+java -cp bin Part2        Part 2 - the park's attractions
+java -cp bin Part3        Part 3 - the waiting line
+java -cp bin Part4        Part 4 - the visit history
+java -cp bin Part5        Part 5 - operating an attraction
+java -cp bin Part6        Part 6 - managing the park
+java -cp bin Part7        Part 7 - backing up and restoring
+java -cp bin Part8        Part 8 - running the park concurrently
+```
+
+`AssignmentTwo` accepts the same choice as an argument, which is useful when a single
+`main` is configured:
+
+```
+java -cp bin AssignmentTwo 5          just part 5
+java -cp bin AssignmentTwo            all eight parts, in order
+java -cp bin AssignmentTwo interactive   the typing front desk
+```
+
+### Drive the park by hand: the front desk
+
+`FrontDesk` (or `AssignmentTwo interactive`) is the interactive session. It keeps the
+visitors, the staff, the attractions and the toilets that have been typed in, and lets each
+one be used by identifier:
+
+```
+java -cp bin FrontDesk
+```
+
+Every answer is read as a whole line, so a name may contain a space. Pressing Enter on an
+empty line accepts the default in the square brackets, Ctrl+Z then Enter ends the session,
+and `0` quits.
+
+| Choice | What it asks for | Example |
+|---|---|---|
+| 1 | a visitor: id, name, age, ticket | `3001`, `Nina Fox`, `22`, `Annual Pass` |
+| 2 | a staff member: id, name, age, role | `101`, `Alice Chen`, `41`, `Ride Operator` |
+| 3 | a ride: id, name, seats per cycle | `R101`, `Thunder Loop`, `4` |
+| 4 | a show: id, name, seats per cycle | `W201`, `Aqua Circus`, `6` |
+| 5 | a toilet: id, name | `T1`, `Toilet near the main gate` |
+| 6 | register a typed ride or show with the park | `R101` |
+| 7 | assign an operator (creates the staff member if new) | `R101`, `101` |
+| 8 | remove the operator | `R101` |
+| 9 | put a visitor in a line (creates the visitor if new) | `R101`, `2001`, `Eve Tan`, `27`, `Day Pass` |
+| 10 | run cycles on one attraction | `R101`, `2` |
+| 11 | begin an inspection of a ride or a toilet | `R101`, `101` |
+| 12 | record the result and reopen | `R101`, `Brake pads replaced` |
+| 13 | show a waiting line | `R101` |
+| 14 | show a visit history in all three orders | `R101` |
+| 15 | show every registered attraction | - |
+| 16 | show seats served per attraction | - |
+| 17 | show the distinct visitors of the park | - |
+| 18 | save the park to a file | `park-data.txt` |
+| 19 | load a park from a file | `park-data.txt` |
+| 20 | list everything typed in so far | - |
+
+Every rejection is reported and the session continues: an identifier that is not digits, an
+age outside 1 to 120, a ride with no operator, a ride whose queue is empty, a ride closed
+for inspection, or an attraction that has not been registered yet.
+
+### In an editor
+
+In VS Code, the task **Build all sources** compiles with the same flags, **Run assignment
+demo (automatic)** builds first and then runs `AssignmentTwo`, **Run front desk (typing)**
+opens `FrontDesk`, and **Run one part (asks for the number)** runs whichever part is typed
+in. In IntelliJ IDEA, run `AssignmentTwo` directly; the project SDK must be 17 or newer.
 
 `sample-output.txt` is the complete console output of the run, captured from the code in
 this repository.
@@ -213,6 +287,8 @@ this repository.
 | Seats per attraction and distinct visitors park-wide | `ParkManager.getSeatCountFor`, `collectDistinctVisitors` |
 | Save and restore with graceful failures | `ParkStorage` |
 | Concurrent cycles with a correct shared total | `AttractionRunner`, `ExecutorService`, `VisitorCounter` |
+| Each part runnable on its own | `Part1` to `Part8`, each with its own `main` |
+| Values entered by hand instead of hard coded | `FrontDesk`, a typing session with a numbered menu |
 | Javadoc on every class and method, plus inline comments | the whole `src` folder |
 
 ---
