@@ -38,23 +38,6 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 
 /**
- * Reads one whole line at a time for the demonstration in this file.
- *
- * <p>It is nested here so that this single source file needs nothing else: every
- * answer may contain spaces, an empty answer accepts the default, and when the
- * input ends the default is used so the program still finishes.</p>
- */
-final class Ask {
-
-    /** The one reader for the whole program. */
-    private static final java.util.Scanner READER = new java.util.Scanner(System.in);
-
-    private Ask() {
-        // utility class
-    }
-}
-
-/**
  * Small helper that puts every console message in a consistent shape.
  *
  * <p>The program has no user interface, so the console output is the only window into
