@@ -59,7 +59,7 @@ Output             log line formatting and section banners
 AssignmentTwo      the eight demonstrations, and the launcher for them
 FrontDesk          the typing front desk: the same objects driven by hand
 standalone\        the same fifteen classes, one file per class, each complete alone
-ThemePark          all of the above nested in one source file, runnable alone
+single-file\       ThemePark.java: all of the above nested in one source file, runnable alone
 ```
 
 ### Why the classes are shaped this way
@@ -205,7 +205,7 @@ The same program is shipped in three shapes, and each one is complete on its own
 | Shape | What it is | When to use it |
 |---|---|---|
 | `src\*.java` | the marked design, fifteen classes that refer to each other | marking the design |
-| `ThemePark.java` | all fifteen classes nested in one file | one file, nothing else |
+| `single-file\ThemePark.java` | all fifteen classes nested in one file | one file, nothing else |
 | `standalone\<Class>\<Class>.java` | one class per file, every class it needs copied inside | running or demonstrating a single class |
 
 From the project folder:
@@ -258,13 +258,15 @@ If a window cannot pass your keys to the program — some editor task terminals 
 menu says so after twenty seconds of silence; stop it with `Ctrl+C` and run the command above
 in the terminal itself.
 
-### One file, no build folder: `ThemePark.java`
+### One file, no build folder: `single-file\ThemePark.java`
 
-`ThemePark.java` in the project root is the whole assignment in a single source file.
-Every class of the multi-file project is nested inside it, unchanged, so it needs no other
-file and no class path:
+`single-file\ThemePark.java` is the whole assignment in a single source file. Every class of
+the multi-file project is nested inside it, unchanged, so it needs no other file and no class
+path. It lives in its own folder so the editor's Java project (which compiles `src`) never
+sees a second copy of the same classes:
 
 ```
+cd single-file
 javac ThemePark.java
 java ThemePark                 the menu, or all eight parts when nothing can be typed
 java ThemePark all             all eight parts, no menu
@@ -273,8 +275,8 @@ java ThemePark interactive     the staff front desk, no menu
 ```
 
 It is generated from `src` so the two versions always behave the same: the full run prints
-the same 401 lines. Use `src` when the design itself is being marked, and `ThemePark.java`
-when a single file is what has to be run or pasted in.
+the same 401 lines. Use `src` when the design itself is being marked, and
+`single-file\ThemePark.java` when a single file is what has to be run or pasted in.
 
 ### Every class file on its own: `standalone\`
 
@@ -394,10 +396,11 @@ type `java -cp bin AssignmentTwo`. There the menu answers `1`, `2`, `3` and come
 time until `0`.
 
 `.vscode\settings.json` declares `src` as the only source folder of the Java project. That is
-deliberate: every file in `standalone\` carries its own copies of the classes it needs, and
-`copy-backup\` holds old copies, so an editor that compiled the whole folder would report
-each type as "already defined" a dozen times over. The standalone files are compiled and run
-by `javac` from their own folder, which is how they are meant to be used.
+deliberate: every file in `standalone\` carries its own copies of the classes it needs,
+`copy-backup\` holds old copies, and `single-file\` holds the nested version of the same
+fifteen classes, so an editor that compiled the whole folder would report each type as
+"already defined" a dozen times over. The standalone files and the single file are compiled
+and run by `javac` from their own folder, which is how they are meant to be used.
 
 `sample-output.txt` is the complete console output of the run, captured from the code in
 this repository.

@@ -1728,12 +1728,23 @@ class ParkManager {
      * @return the number of seats served, or zero when the attraction is unknown
      */
     public int getSeatCountFor(String attractionId) {
-        Attraction attraction = attractionsById.get(attractionId == null ? "" : attractionId.trim());
+        Attraction attraction = attractionsById.get(keyOf(attractionId));
         if (attraction == null) {
             Output.log("PARK | seats cannot be reported, id " + attractionId + " is not registered");
             return 0;
         }
         return attraction.getVisitHistorySize();
+    }
+
+    /**
+     * Turns a given identifier into the key the map uses, so a missing identifier looks
+     * itself up as the empty string instead of failing.
+     *
+     * @param attractionId the identifier as it arrived, possibly null
+     * @return the identifier trimmed, never null
+     */
+    private static String keyOf(String attractionId) {
+        return attractionId == null ? "" : attractionId.trim();
     }
 
     /**
@@ -1802,7 +1813,7 @@ class ParkManager {
      * @return the served visitors, or an empty list when the attraction is unknown
      */
     public Collection<Visitor> getHistoryOf(String attractionId) {
-        Attraction attraction = attractionsById.get(attractionId == null ? "" : attractionId.trim());
+        Attraction attraction = attractionsById.get(keyOf(attractionId));
         if (attraction == null) {
             return Collections.emptyList();
         }
@@ -1816,7 +1827,7 @@ class ParkManager {
      * @return the waiting visitors, or an empty list when the attraction is unknown
      */
     public Collection<Visitor> getQueueOf(String attractionId) {
-        Attraction attraction = attractionsById.get(attractionId == null ? "" : attractionId.trim());
+        Attraction attraction = attractionsById.get(keyOf(attractionId));
         if (attraction == null) {
             return Collections.emptyList();
         }

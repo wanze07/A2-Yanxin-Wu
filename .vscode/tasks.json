@@ -107,12 +107,12 @@
             "problemMatcher": []
         },
         {
-            "label": "Run single file (ThemePark.java)",
+            "label": "Run single file (single-file\\ThemePark.java)",
             "type": "shell",
             "command": "sh",
             "args": [
                 "-c",
-                "javac --release 17 -encoding UTF-8 -d bin-single ThemePark.java && java -cp bin-single ThemePark"
+                "javac --release 17 -encoding UTF-8 -Xlint:all -d bin-single single-file/ThemePark.java && java -cp bin-single ThemePark"
             ],
             "presentation": {
                 "reveal": "always",
@@ -123,7 +123,7 @@
                 "command": "cmd",
                 "args": [
                     "/c",
-                    "javac --release 17 -encoding UTF-8 -d bin-single ThemePark.java && java -cp bin-single ThemePark"
+                    "javac --release 17 -encoding UTF-8 -Xlint:all -d bin-single single-file\\ThemePark.java && java -cp bin-single ThemePark"
                 ]
             },
             "problemMatcher": []
