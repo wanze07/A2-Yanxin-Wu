@@ -2319,6 +2319,16 @@ public class ThemePark {
         /** Reads the typed input one whole line at a time. */
         private final Scanner input;
 
+        /** The file every typed change is written to without being asked, created on the first change. */
+        public static final String AUTO_SAVE_FILE = "park-autosave.txt";
+
+        /** The file the automatic save writes to, or {@code null} when the user switched it off. */
+        private String autoSaveFile = AUTO_SAVE_FILE;
+
+        /** The choices that change the park, so the automatic save only runs when there is news. */
+        private static final Set<String> TYPING_CHOICES = Set.of(
+                "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12");
+
         /** Set to false when the input ends or the user asks to quit. */
         private boolean running = true;
 
@@ -2381,6 +2391,11 @@ public class ThemePark {
                     + staffMembers.size() + " staff member(s), "
                     + park.getAttractionCount() + " attraction(s) registered, "
                     + counter.getTotalServed() + " visitor(s) served in total.");
+            if (autoSaveFile != null) {
+                autoSave();
+                System.out.println("The park typed in this session is in " + autoSaveFile
+                        + " and can be loaded again with 19.");
+            }
         }
 
         /**
@@ -2411,8 +2426,12 @@ public class ThemePark {
                     case "18" -> savePark();
                     case "19" -> loadPark();
                     case "20" -> listEverything();
+                    case "21" -> toggleAutoSave();
                     case "0", "q", "quit", "exit" -> running = false;
                     default -> System.out.println("  '" + choice + "' is not one of the choices.");
+                }
+                if (TYPING_CHOICES.contains(choice.toLowerCase()) && running) {
+                    autoSave();
                 }
             } catch (RuntimeException problem) {
                 // A rejected value must not end the session: report it and return to the menu.
@@ -2421,11 +2440,50 @@ public class ThemePark {
         }
 
         /**
+         * Writes the registered park to the automatic file after every change that was typed in.
+         *
+         * <p>The file is created by the first change, so nothing has to be remembered or
+         * asked for, and it is rewritten in place afterwards. A failure is reported once per
+         * change and never ends the session.</p>
+         */
+        private void autoSave() {
+            if (autoSaveFile == null) {
+                return;
+            }
+            if (ParkStorage.save(park, autoSaveFile)) {
+                System.out.println("  [main] AUTOSAVE | " + park.getAttractionCount()
+                        + " attraction(s), " + park.getDistinctVisitorsInIdOrder().size()
+                        + " visitor(s) written to " + autoSaveFile);
+            } else {
+                System.out.println("  [main] AUTOSAVE | " + autoSaveFile
+                        + " could not be written, the session continues");
+            }
+        }
+
+        /**
+         * Switches the automatic save on or off and reports the new state.
+         *
+         * <p>Switching it off is useful when a demonstration should leave no files behind;
+         * switching it on writes the park straight away, so the file exists from then on.</p>
+         */
+        private void toggleAutoSave() {
+            if (autoSaveFile == null) {
+                autoSaveFile = AUTO_SAVE_FILE;
+                System.out.println("  automatic save is on, the park is written to " + autoSaveFile);
+                autoSave();
+                return;
+            }
+            autoSaveFile = null;
+            System.out.println("  automatic save is off, nothing is written until 21 is typed again");
+        }
+
+        /**
          * Prints the menu of choices.
          */
         private void printMenu() {
             System.out.println();
-            System.out.println("---- FRONT DESK ----------------------------------------------");        System.out.println("  1  Add a visitor                11  Begin an inspection");
+            System.out.println("---- FRONT DESK ----------------------------------------------");
+            System.out.println("  1  Add a visitor                11  Begin an inspection");
             System.out.println("  2  Add a staff member           12  Finish an inspection");
             System.out.println("  3  Add a ride                   13  Show a waiting line");
             System.out.println("  4  Add a show                   14  Show a visit history");
@@ -2435,8 +2493,11 @@ public class ThemePark {
             System.out.println("  8  Remove the operator          18  Save the park to a file");
             System.out.println("  9  Put a visitor in a line      19  Load the park from a file");
             System.out.println(" 10  Run cycles                   20  List what has been typed in");
+            System.out.println(" 21  Turn the automatic save on or off");
             System.out.println("  0  Quit");
             System.out.println("--------------------------------------------------------------");
+            System.out.println("  automatic save: "
+                    + (autoSaveFile == null ? "off" : "on, every change goes to " + autoSaveFile));
         }
 
         // ------------------------------------------------------------------------------------
@@ -2993,6 +3054,8 @@ public class ThemePark {
             System.out.println("==================================================================");
             System.out.println("Type the number of a choice and press Enter. Empty answers accept the");
             System.out.println("default shown in the square brackets. Type 0 to close the front desk.");
+            System.out.println("Everything typed in is written to " + AUTO_SAVE_FILE
+                    + " as you go (21 switches that off).");
             System.out.println("A short session to try first:");
             System.out.println("  2, 101, Alice Chen, 41, Ride Operator   (add a staff member)");
             System.out.println("  3, R101, Thunder Loop, 4                (add a ride)");

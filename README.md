@@ -163,6 +163,24 @@ now, not durable park data. Everything the brief names — attractions, their op
 visitors waiting in each line, and the visitors in each history — is saved and compared
 after the restore.
 
+### The automatic save
+
+Nothing has to be remembered while typing: the front desk writes the park to
+`park-autosave.txt` after **every** change that was typed in — a new visitor, staff member,
+ride, show or toilet, a registration, an operator, a queued visitor, a run of cycles, an
+inspection — and once more when the desk closes. The file is created by the first change and
+simply overwritten after that, in the same format as `park-data.txt`, so `19` (load) reads
+it back, including the operator, the visit history and the cycles already run.
+
+```
+  [main] AUTOSAVE | 1 attraction(s), 1 visitor(s) written to park-autosave.txt
+```
+
+Choice `21` switches the automatic save off and on again; the menu shows its state on the
+last line, and the welcome text names the file, so a demonstration that should leave no
+files behind can turn it off first. A file that cannot be written is reported and the
+session continues.
+
 ---
 
 ## 6. Concurrency
@@ -321,7 +339,8 @@ java -cp bin FrontDesk
 
 Every answer is read as a whole line, so a name may contain a space. Pressing Enter on an
 empty line accepts the default in the square brackets, Ctrl+Z then Enter ends the session,
-and `0` quits.
+and `0` quits. Everything that changes the park is written to `park-autosave.txt` as it is
+typed, so the file appears on its own and `19` can read it back.
 
 | Choice | What it asks for | Example |
 |---|---|---|
@@ -345,6 +364,7 @@ and `0` quits.
 | 18 | save the park to a file | `park-data.txt` |
 | 19 | load a park from a file | `park-data.txt` |
 | 20 | list everything typed in so far | - |
+| 21 | turn the automatic save off or on | - |
 
 Every rejection is reported and the session continues: an identifier that is not digits, an
 age outside 1 to 120, a ride with no operator, a ride whose queue is empty, a ride closed

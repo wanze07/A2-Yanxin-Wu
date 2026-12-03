@@ -11,6 +11,7 @@ out/
 
 # Runtime files written while the demonstration runs
 park-data.txt
+park-autosave.txt
 park-data-corrupted.txt
 park-desk-test.txt
 
