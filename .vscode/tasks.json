@@ -19,7 +19,14 @@
                 "kind": "build",
                 "isDefault": true
             },
-            "problemMatcher": "$javac"
+            "problemMatcher": "$javac",
+            "presentation": {
+                "reveal": "silent",
+                "panel": "shared",
+                "clear": true,
+                "close": true,
+                "showReuseMessage": false
+            }
         },
         {
             "label": "Run assignment demo (automatic)",
@@ -35,7 +42,8 @@
             "presentation": {
                 "reveal": "always",
                 "panel": "dedicated",
-                "clear": true
+                "clear": true,
+                "showReuseMessage": false
             },
             "problemMatcher": []
         },
@@ -53,10 +61,12 @@
             "presentation": {
                 "reveal": "always",
                 "panel": "dedicated",
-                "clear": true
+                "clear": true,
+                "showReuseMessage": false
             },
             "problemMatcher": []
-        },        {
+        },
+        {
             "label": "Run front desk (typing)",
             "type": "shell",
             "command": "java",
@@ -69,7 +79,8 @@
             "presentation": {
                 "reveal": "always",
                 "panel": "dedicated",
-                "clear": true
+                "clear": true,
+                "showReuseMessage": false
             },
             "problemMatcher": []
         },
@@ -102,7 +113,8 @@
             "presentation": {
                 "reveal": "always",
                 "panel": "dedicated",
-                "clear": true
+                "clear": true,
+                "showReuseMessage": false
             },
             "problemMatcher": []
         },
@@ -117,7 +129,8 @@
             "presentation": {
                 "reveal": "always",
                 "panel": "dedicated",
-                "clear": true
+                "clear": true,
+                "showReuseMessage": false
             },
             "windows": {
                 "command": "cmd",

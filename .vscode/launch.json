@@ -7,7 +7,6 @@
             "request": "launch",
             "mainClass": "AssignmentTwo",
             "args": "all",
-            "preLaunchTask": "Build all sources",
             "console": "integratedTerminal"
         },
         {
@@ -15,7 +14,6 @@
             "name": "Assignment two (menu, type 1, 2 or 3)",
             "request": "launch",
             "mainClass": "AssignmentTwo",
-            "preLaunchTask": "Build all sources",
             "console": "integratedTerminal"
         },
         {
@@ -23,7 +21,6 @@
             "name": "Front desk (keyboard input)",
             "request": "launch",
             "mainClass": "FrontDesk",
-            "preLaunchTask": "Build all sources",
             "console": "integratedTerminal"
         }
     ]
