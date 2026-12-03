@@ -31,16 +31,6 @@ final class Ask {
     }
 
     /**
-     * Hands out the shared reader, so a class that reads for itself does not open a second
-     * reader and swallow characters the first one has already buffered.
-     *
-     * @return the one reader on the keyboard
-     */
-    static java.util.Scanner scanner() {
-        return READER;
-    }
-
-    /**
      * Prints a prompt and reads one line.
      *
      * @param prompt the text shown to the user
@@ -83,23 +73,6 @@ final class Ask {
             return fallback;
         }
         return value;
-    }
-
-    /**
-     * Reads a whole number, using a default when the line is empty, invalid or absent.
-     *
-     * @param prompt   what the number means
-     * @param fallback the value used when no usable number is typed
-     * @return the number or the default
-     */
-    static int number(String prompt, int fallback) {
-        String value = Ask.text(prompt, String.valueOf(fallback));
-        try {
-            return Integer.parseInt(value);
-        } catch (NumberFormatException notANumber) {
-            System.out.println("  '" + value + "' is not a whole number, using " + fallback + ".");
-            return fallback;
-        }
     }
 }
 

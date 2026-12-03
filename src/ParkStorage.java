@@ -227,21 +227,19 @@ public final class ParkStorage {
         String[] values = line.split(Pattern.quote(SEPARATOR), -1);
         String type = values[0].trim().toUpperCase();
         switch (type) {
-            case TYPE_STAFF: {
+            case TYPE_STAFF -> {
                 requireValues(values, 5, TYPE_STAFF);
                 Staff staff = new Staff(values[1], values[2],
                         Integer.parseInt(values[3].trim()), values[4]);
                 staffById.put(staff.getId(), staff);
-                break;
             }
-            case TYPE_VISITOR: {
+            case TYPE_VISITOR -> {
                 requireValues(values, 5, TYPE_VISITOR);
                 Visitor visitor = new Visitor(values[1], values[2],
                         Integer.parseInt(values[3].trim()), values[4]);
                 visitorById.put(visitor.getId(), visitor);
-                break;
             }
-            case TYPE_ATTRACTION: {
+            case TYPE_ATTRACTION -> {
                 requireValues(values, 7, TYPE_ATTRACTION);
                 String kind = values[1].trim();
                 String attractionId = values[2];
@@ -270,10 +268,8 @@ public final class ParkStorage {
                     throw new IllegalArgumentException("duplicate attraction id '" + attractionId + "'");
                 }
                 attractionsById.put(attractionId, attraction);
-                break;
             }
-            case TYPE_QUEUE:
-            case TYPE_HISTORY: {
+            case TYPE_QUEUE, TYPE_HISTORY -> {
                 requireValues(values, 3, type);
                 String[] reference = {values[1].trim(), values[2].trim()};
                 if (TYPE_QUEUE.equals(type)) {
@@ -281,10 +277,8 @@ public final class ParkStorage {
                 } else {
                     historyReferences.add(reference);
                 }
-                break;
             }
-            default:
-                throw new IllegalArgumentException("unknown record type '" + values[0] + "'");
+            default -> throw new IllegalArgumentException("unknown record type '" + values[0] + "'");
         }
     }
 

@@ -52,78 +52,6 @@ final class Ask {
     private Ask() {
         // utility class
     }
-
-    /**
-     * Hands out the shared reader, so a class that reads for itself does not open a second
-     * reader and swallow characters the first one has already buffered.
-     *
-     * @return the one reader on the keyboard
-     */
-    static java.util.Scanner scanner() {
-        return READER;
-    }
-
-    /**
-     * Prints a prompt and reads one line.
-     *
-     * @param prompt the text shown to the user
-     * @return the trimmed line, or null when the input has ended
-     */
-    static String line(String prompt) {
-        System.out.print(prompt + " ");
-        System.out.flush();
-        if (!READER.hasNextLine()) {
-            return null;
-        }
-        return READER.nextLine().trim();
-    }
-
-    /**
-     * Reads one line with a default, returning null only when the input has ended.
-     *
-     * @param prompt   the text shown to the user
-     * @param fallback the value used for an empty answer
-     * @return the trimmed line, the default, or null at the end of the input
-     */
-    static String line(String prompt, String fallback) {
-        String value = line(prompt + " [" + fallback + "]:");
-        if (value == null) {
-            return null;
-        }
-        return value.isEmpty() ? fallback : value;
-    }
-
-    /**
-     * Reads one line, using a default when the line is empty or the input has ended.
-     *
-     * @param prompt   the text shown to the user
-     * @param fallback the value used for an empty answer
-     * @return the trimmed line or the default, never null
-     */
-    static String text(String prompt, String fallback) {
-        String value = line(prompt, fallback);
-        if (value == null) {
-            return fallback;
-        }
-        return value;
-    }
-
-    /**
-     * Reads a whole number, using a default when the line is empty, invalid or absent.
-     *
-     * @param prompt   what the number means
-     * @param fallback the value used when no usable number is typed
-     * @return the number or the default
-     */
-    static int number(String prompt, int fallback) {
-        String value = Ask.text(prompt, String.valueOf(fallback));
-        try {
-            return Integer.parseInt(value);
-        } catch (NumberFormatException notANumber) {
-            System.out.println("  '" + value + "' is not a whole number, using " + fallback + ".");
-            return fallback;
-        }
-    }
 }
 
 /**
@@ -2124,21 +2052,19 @@ final class ParkStorage {
         String[] values = line.split(Pattern.quote(SEPARATOR), -1);
         String type = values[0].trim().toUpperCase();
         switch (type) {
-            case TYPE_STAFF: {
+            case TYPE_STAFF -> {
                 requireValues(values, 5, TYPE_STAFF);
                 Staff staff = new Staff(values[1], values[2],
                         Integer.parseInt(values[3].trim()), values[4]);
                 staffById.put(staff.getId(), staff);
-                break;
             }
-            case TYPE_VISITOR: {
+            case TYPE_VISITOR -> {
                 requireValues(values, 5, TYPE_VISITOR);
                 Visitor visitor = new Visitor(values[1], values[2],
                         Integer.parseInt(values[3].trim()), values[4]);
                 visitorById.put(visitor.getId(), visitor);
-                break;
             }
-            case TYPE_ATTRACTION: {
+            case TYPE_ATTRACTION -> {
                 requireValues(values, 7, TYPE_ATTRACTION);
                 String kind = values[1].trim();
                 String attractionId = values[2];
@@ -2167,10 +2093,8 @@ final class ParkStorage {
                     throw new IllegalArgumentException("duplicate attraction id '" + attractionId + "'");
                 }
                 attractionsById.put(attractionId, attraction);
-                break;
             }
-            case TYPE_QUEUE:
-            case TYPE_HISTORY: {
+            case TYPE_QUEUE, TYPE_HISTORY -> {
                 requireValues(values, 3, type);
                 String[] reference = {values[1].trim(), values[2].trim()};
                 if (TYPE_QUEUE.equals(type)) {
@@ -2178,10 +2102,8 @@ final class ParkStorage {
                 } else {
                     historyReferences.add(reference);
                 }
-                break;
             }
-            default:
-                throw new IllegalArgumentException("unknown record type '" + values[0] + "'");
+            default -> throw new IllegalArgumentException("unknown record type '" + values[0] + "'");
         }
     }
 

@@ -239,19 +239,24 @@ and loaded. Closing the front desk returns to this menu, so the automatic demons
 the typing session can both be shown in the same sitting — type `1`, watch the eight parts,
 then type `2` on the menu that comes back.
 
-The menu comes back after every choice, and only `0` ends the program. When nothing can be
-typed — the output is redirected, or the run has no keyboard attached — the program waits
-five seconds for a first line at most and then prints the eight demonstrations instead of
-sitting on a prompt nobody can reach. The same choice can also be given on the command line:
+The menu comes back after every choice, and only `0` ends the program. It is an ordinary
+prompt: it waits for the keyboard. If the input has already ended before anything is typed —
+the output is piped with no data — it prints the eight demonstrations instead, so an
+unattended run still leaves a transcript. The same choice can also be given on the command
+line:
 
 ```
-java -cp bin AssignmentTwo            the menu, or all eight parts when nothing can be typed
+java -cp bin AssignmentTwo            the menu, or all eight parts when the input has ended
 java -cp bin AssignmentTwo all        all eight parts, no menu  (this makes sample-output.txt)
 java -cp bin AssignmentTwo 3          just part 3
 java -cp bin AssignmentTwo interactive   the staff front desk, no menu
 java -cp bin AssignmentTwo menu       the menu even when the output is redirected
 java -cp bin FrontDesk                the staff front desk on its own
 ```
+
+If a window cannot pass your keys to the program — some editor task terminals cannot — the
+menu says so after twenty seconds of silence; stop it with `Ctrl+C` and run the command above
+in the terminal itself.
 
 ### One file, no build folder: `ThemePark.java`
 

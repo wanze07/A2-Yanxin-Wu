@@ -13,7 +13,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 /**
  * The entry point that demonstrates every part of the theme park system.
@@ -28,8 +27,11 @@ import java.util.concurrent.TimeoutException;
  */
 public class AssignmentTwo {
 
-    /** How long a run without a console waits for the first typed choice before it gives up. */
-    private static final int WAIT_FOR_A_CHOICE_SECONDS = 5;
+    /** Seconds of silence before the menu says how to get the transcript without typing. */
+    private static final int HINT_AFTER_SECONDS = 20;
+
+    /** Set as soon as one choice has been typed, so the silence hint is never printed late. */
+    private static volatile boolean aChoiceWasTyped;
 
     /**
      * Utility class: the demonstration only needs {@code main}.
@@ -43,13 +45,13 @@ public class AssignmentTwo {
      *
      * <p>Started with no argument the program offers a menu and keeps offering it: the eight
      * demonstrations, the staff front desk where everything is typed in, or one part on its
-     * own. Every answer returns to the menu, so choosing 1 and then 2 in the same session is
-     * normal.</p>
+     * own. Every answer returns to the menu, so typing 1 and then 2 in the same session
+     * works: the menu waits for the next key instead of ending.</p>
      *
-     * <p>When the input has already ended — the output is being piped, or the run was
-     * started without a keyboard — there is nobody to answer, so the eight demonstrations
-     * run straight away and the session ends. {@code all} asks for that transcript
-     * explicitly, which is how {@code sample-output.txt} is produced.</p>
+     * <p>The menu only runs the eight demonstrations by itself when the input has already
+     * ended before anything is typed — the output is piped with no data, or the run was
+     * started without a keyboard. {@code all} asks for that transcript explicitly, which is
+     * how {@code sample-output.txt} is produced.</p>
      *
      * @param args optionally one part number from 1 to 8, {@code all}, {@code interactive},
      *             or {@code menu}
@@ -80,76 +82,36 @@ public class AssignmentTwo {
             return;
         }
         Scanner input = new Scanner(System.in);
-        if (aChoiceIsComing(input)) {
-            startMenu(input);
-        } else {
-            runAllParts();
-        }
+        startMenu(input);
     }
 
     /**
-     * Reports whether a choice can actually be typed, so the menu is offered when somebody is
-     * there to answer and skipped when the run has no keyboard behind it.
+     * Offers the four choices and keeps offering them until the user quits, so the automatic
+     * demonstration, the typing front desk and a single part can all be shown in one session.
      *
-     * <p>A real terminal is recognised at once by {@code System.console()}. Started from a
-     * task or with the output redirected, there is no console, so the program waits a few
-     * seconds for the first line; if none arrives it prints the eight demonstrations instead
-     * of sitting on a prompt nobody can reach.</p>
-     *
-     * @param input the reader the menu would use
-     * @return true when the menu should be shown
-     */
-    private static boolean aChoiceIsComing(Scanner input) {
-        if (System.console() != null) {
-            return true;
-        }
-        System.out.println("[The menu opens when a choice is typed within "
-                + WAIT_FOR_A_CHOICE_SECONDS + " seconds, otherwise the eight demonstrations run.]");
-        ExecutorService probe = Executors.newSingleThreadExecutor(runnable -> {
-            Thread worker = new Thread(runnable, "menu-probe");
-            worker.setDaemon(true);
-            return worker;
-        });
-        Future<Boolean> waiting = probe.submit(input::hasNextLine);
-        try {
-            return waiting.get(WAIT_FOR_A_CHOICE_SECONDS, TimeUnit.SECONDS);
-        } catch (InterruptedException interrupted) {
-            Thread.currentThread().interrupt();
-            return false;
-        } catch (ExecutionException | TimeoutException noKeyboard) {
-            return false;
-        } finally {
-            probe.shutdownNow();
-        }
-    }
-
-    /**
-     * Offers the three ways of running the program and keeps offering them until the user
-     * quits, so the automatic demonstration and the typing front desk can both be shown in
-     * one session.
+     * <p>The menu blocks on the keyboard like any command line program, and every answer comes
+     * back here: typing 1 runs the eight demonstrations and then waits for 2 or 3. Only when
+     * the input has already ended before a single choice arrives — a piped run with no data —
+     * does it print the eight demonstrations instead, so an unattended run still has output.</p>
      *
      * @param input the reader the menu and the front desk share
      */
     private static void startMenu(Scanner input) {
+        warnIfTheTerminalIsSilent();
         boolean open = true;
-        boolean nothingToReadYet = true;
         while (open) {
-            System.out.println();
-            Output.banner("PROG2004 ASSESSMENT 2 - THEME PARK SYSTEM");
-            System.out.println("  Yanxin Wu - 25259450");
-            System.out.println("  1  Run the eight demonstrations automatically");
-            System.out.println("  2  Open the staff front desk (type visitors, staff, rides)");
-            System.out.println("  3  Run one part of the brief (1-8)");
-            System.out.println("  0  Quit");
+            showMenu();
             if (!input.hasNextLine()) {
-                // No keyboard: the automated transcript is what the caller expects.
-                if (nothingToReadYet) {
+                if (aChoiceWasTyped) {
+                    System.out.println();
+                    System.out.println("Input ended, the program stops.");
+                } else {
                     runAllParts();
                 }
                 return;
             }
-            nothingToReadYet = false;
             String choice = readAnswer(input, "choice [1]: ", "1");
+            aChoiceWasTyped = true;
             switch (choice) {
                 case "1" -> runAllParts();
                 case "2" -> FrontDesk.run(input);
@@ -168,10 +130,43 @@ public class AssignmentTwo {
                 }
                 default -> Output.log("no such choice: " + choice);
             }
-            if (!input.hasNextLine()) {
-                open = false;
-            }
         }
+    }
+
+    /**
+     * Prints the four choices of the menu.
+     */
+    private static void showMenu() {
+        System.out.println();
+        Output.banner("PROG2004 ASSESSMENT 2 - THEME PARK SYSTEM");
+        System.out.println("  Yanxin Wu - 25259450");
+        System.out.println("  1  Run the eight demonstrations automatically");
+        System.out.println("  2  Open the staff front desk (type visitors, staff, rides)");
+        System.out.println("  3  Run one part of the brief (1-8)");
+        System.out.println("  0  Quit");
+    }
+
+    /**
+     * Explains, once and only when nothing has been typed for a while, how to get the
+     * transcript from a window that cannot pass the keyboard to the program.
+     */
+    private static void warnIfTheTerminalIsSilent() {
+        Thread watcher = new Thread(() -> {
+            try {
+                Thread.sleep(TimeUnit.SECONDS.toMillis(HINT_AFTER_SECONDS));
+            } catch (InterruptedException stopped) {
+                Thread.currentThread().interrupt();
+                return;
+            }
+            if (!aChoiceWasTyped) {
+                System.out.println();
+                System.out.println("[Nothing was typed for " + HINT_AFTER_SECONDS
+                        + " seconds. If this window cannot pass your keys to the program,"
+                        + " stop it with Ctrl+C and type: java -cp bin AssignmentTwo all]");
+            }
+        }, "menu-hint");
+        watcher.setDaemon(true);
+        watcher.start();
     }
 
     /**
