@@ -173,7 +173,7 @@ simply overwritten after that, in the same format as `park-data.txt`, so `19` (l
 it back, including the operator, the visit history and the cycles already run.
 
 ```
-  [main] AUTOSAVE | 1 attraction(s), 1 visitor(s) written to park-autosave.txt
+  [main] AUTOSAVE | 1 attraction(s) and 1 served visitor(s) written to park-autosave.txt
 ```
 
 Choice `21` switches the automatic save off and on again; the menu shows its state on the

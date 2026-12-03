@@ -2546,8 +2546,8 @@ class FrontDesk {
         }
         if (ParkStorage.save(park, autoSaveFile)) {
             System.out.println("  [main] AUTOSAVE | " + park.getAttractionCount()
-                    + " attraction(s), " + park.getDistinctVisitorsInIdOrder().size()
-                    + " visitor(s) written to " + autoSaveFile);
+                    + " attraction(s) and " + park.collectDistinctVisitors().size()
+                    + " served visitor(s) written to " + autoSaveFile);
         } else {
             System.out.println("  [main] AUTOSAVE | " + autoSaveFile
                     + " could not be written, the session continues");
