@@ -1,0 +1,19 @@
+{
+    "// why": "Only src is the Java project. standalone/, copy-backup/ and the two build folders hold the same class names on purpose (each standalone file carries its own copies), so the language server must not compile them together with src or every type looks defined twice.",
+    "java.project.sourcePaths": [
+        "src"
+    ],
+    "java.project.outputPath": "bin",
+    "java.project.referencedLibraries": [],
+    "java.import.exclusions": [
+        "**/standalone/**",
+        "**/copy-backup/**",
+        "**/bin/**",
+        "**/bin-single/**"
+    ],
+    "java.errors.incompleteClasspath.severity": "ignore",
+    "files.exclude": {
+        "**/bin": true,
+        "**/bin-single": true
+    }
+}

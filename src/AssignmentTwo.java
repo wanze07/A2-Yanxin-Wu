@@ -224,8 +224,9 @@ public class AssignmentTwo {
         // A visitor whose values are not valid must be refused at construction time,
         // so an object can never exist in an invalid state.
         try {
-            new Visitor("10A1", "Typo Person", 24);
-            Output.log("VALIDATION | a visitor with a non-numeric id was accepted, which is wrong");
+            Visitor refused = new Visitor("10A1", "Typo Person", 24);
+            Output.log("VALIDATION | a visitor with a non-numeric id was accepted, which is wrong: "
+                    + refused);
         } catch (IllegalArgumentException expected) {
             Output.log("VALIDATION | the constructor refused an invalid visitor: "
                     + expected.getMessage());
@@ -706,7 +707,9 @@ public class AssignmentTwo {
                 Thread.currentThread().interrupt();
                 Output.log("MAIN | collecting a worker result was interrupted");
             } catch (ExecutionException failure) {
-                Output.log("MAIN | a worker failed: " + failure.getCause());
+                Throwable cause = failure.getCause();
+                Output.log("MAIN | a worker failed: "
+                        + (cause == null ? failure.toString() : cause.toString()));
             }
         }
 

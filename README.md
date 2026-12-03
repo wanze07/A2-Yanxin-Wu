@@ -378,6 +378,12 @@ opens `FrontDesk`. To run one class on its own, open the file in `standalone\` a
 **Run single class on its own (asks for the class)**. In IntelliJ IDEA, run `AssignmentTwo`
 directly; the project SDK must be 17 or newer.
 
+`.vscode\settings.json` declares `src` as the only source folder of the Java project. That is
+deliberate: every file in `standalone\` carries its own copies of the classes it needs, and
+`copy-backup\` holds old copies, so an editor that compiled the whole folder would report
+each type as "already defined" a dozen times over. The standalone files are compiled and run
+by `javac` from their own folder, which is how they are meant to be used.
+
 `sample-output.txt` is the complete console output of the run, captured from the code in
 this repository.
 

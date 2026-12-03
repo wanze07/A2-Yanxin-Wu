@@ -3236,19 +3236,6 @@ public class AssignmentTwo {
     }
 
     /**
-     * Reports whether a person is there to answer a question.
-     *
-     * <p>{@code System.console()} is null whenever the output is redirected, piped or run
-     * from a task that has no terminal attached, which is exactly when a menu would only
-     * hang or print noise.</p>
-     *
-     * @return true when the program is talking to a keyboard and a screen
-     */
-    private static boolean hasLiveKeyboard() {
-        return System.console() != null;
-    }
-
-    /**
      * Offers the three ways of running the program and keeps offering them until the user
      * quits, so the automatic demonstration and the typing front desk can both be shown in
      * one session.
@@ -3381,8 +3368,9 @@ public class AssignmentTwo {
         // A visitor whose values are not valid must be refused at construction time,
         // so an object can never exist in an invalid state.
         try {
-            new Visitor("10A1", "Typo Person", 24);
-            Output.log("VALIDATION | a visitor with a non-numeric id was accepted, which is wrong");
+            Visitor refused = new Visitor("10A1", "Typo Person", 24);
+            Output.log("VALIDATION | a visitor with a non-numeric id was accepted, which is wrong: "
+                    + refused);
         } catch (IllegalArgumentException expected) {
             Output.log("VALIDATION | the constructor refused an invalid visitor: "
                     + expected.getMessage());
@@ -3863,7 +3851,9 @@ public class AssignmentTwo {
                 Thread.currentThread().interrupt();
                 Output.log("MAIN | collecting a worker result was interrupted");
             } catch (ExecutionException failure) {
-                Output.log("MAIN | a worker failed: " + failure.getCause());
+                Throwable cause = failure.getCause();
+                Output.log("MAIN | a worker failed: "
+                        + (cause == null ? failure.toString() : cause.toString()));
             }
         }
 
