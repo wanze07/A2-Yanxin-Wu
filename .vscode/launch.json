@@ -3,17 +3,17 @@
     "configurations": [
         {
             "type": "java",
-            "name": "Assignment two demo (automatic)",
+            "name": "Assignment two (menu: type 1, 2 or 3)",
             "request": "launch",
             "mainClass": "AssignmentTwo",
-            "args": "all",
             "console": "integratedTerminal"
         },
         {
             "type": "java",
-            "name": "Assignment two (menu, type 1, 2 or 3)",
+            "name": "Assignment two demo (automatic, no menu)",
             "request": "launch",
             "mainClass": "AssignmentTwo",
+            "args": "all",
             "console": "integratedTerminal"
         },
         {

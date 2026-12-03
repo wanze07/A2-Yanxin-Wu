@@ -383,12 +383,13 @@ for inspection, or an attraction that has not been registered yet.
 
 ### In an editor
 
-In VS Code, the task **Build all sources** compiles with the same flags, **Run assignment
-demo (automatic)** builds first and then runs `AssignmentTwo all`, **Run assignment menu
-(type 1, 2 or 3, then again)** opens the choosing menu, and **Run front desk (typing)** opens
-`FrontDesk`. To run one class on its own, open the file in `standalone\` and use
-**Run single class on its own (asks for the class)**. In IntelliJ IDEA, run `AssignmentTwo`
-directly; the project SDK must be 17 or newer.
+In VS Code, the task **Build all sources** compiles with the same flags. Pressing `F5` uses
+**Assignment two (menu: type 1, 2 or 3)**, which opens the choosing menu; the second
+configuration, **Assignment two demo (automatic, no menu)**, runs `AssignmentTwo all` for the
+transcript instead. The tasks **Run assignment menu (type 1, 2 or 3, then again)** and **Run
+front desk (typing)** do the same from the task list. To run one class on its own, open the
+file in `standalone\` and use **Run single class on its own (asks for the class)**. In
+IntelliJ IDEA, run `AssignmentTwo` directly; the project SDK must be 17 or newer.
 
 A task terminal does not always pass the keyboard to the program it starts, so the menu is
 easiest to use from the terminal itself: click the terminal, `cd` to the project folder and
