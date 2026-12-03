@@ -236,14 +236,17 @@ choice [1]:
 `2` is the mode a member of staff uses: every visitor, staff member, ride, show and toilet is
 typed in, and the session keeps those objects so they can be queued, run, inspected, saved
 and loaded. Closing the front desk returns to this menu, so the automatic demonstration and
-the typing session can both be shown in the same sitting.
+the typing session can both be shown in the same sitting — type `1`, watch the eight parts,
+then type `2` on the menu that comes back.
 
-When the output is redirected or piped there is nobody to answer, so the eight
-demonstrations run straight away — that is what produces `sample-output.txt`. The same
-choice can also be given on the command line:
+The menu comes back after every choice, and only `0` ends the program. When nothing can be
+typed — the output is redirected, or the run has no keyboard attached — the program waits
+five seconds for a first line at most and then prints the eight demonstrations instead of
+sitting on a prompt nobody can reach. The same choice can also be given on the command line:
 
 ```
-java -cp bin AssignmentTwo            the menu (all eight parts when the output is piped)
+java -cp bin AssignmentTwo            the menu, or all eight parts when nothing can be typed
+java -cp bin AssignmentTwo all        all eight parts, no menu  (this makes sample-output.txt)
 java -cp bin AssignmentTwo 3          just part 3
 java -cp bin AssignmentTwo interactive   the staff front desk, no menu
 java -cp bin AssignmentTwo menu       the menu even when the output is redirected
@@ -258,7 +261,8 @@ file and no class path:
 
 ```
 javac ThemePark.java
-java ThemePark                 the menu (all eight parts when the output is piped)
+java ThemePark                 the menu, or all eight parts when nothing can be typed
+java ThemePark all             all eight parts, no menu
 java ThemePark 3               just part 3
 java ThemePark interactive     the staff front desk, no menu
 ```
@@ -373,10 +377,16 @@ for inspection, or an attraction that has not been registered yet.
 ### In an editor
 
 In VS Code, the task **Build all sources** compiles with the same flags, **Run assignment
-demo (automatic)** builds first and then runs `AssignmentTwo`, and **Run front desk (typing)**
-opens `FrontDesk`. To run one class on its own, open the file in `standalone\` and use
+demo (automatic)** builds first and then runs `AssignmentTwo all`, **Run assignment menu
+(type 1, 2 or 3, then again)** opens the choosing menu, and **Run front desk (typing)** opens
+`FrontDesk`. To run one class on its own, open the file in `standalone\` and use
 **Run single class on its own (asks for the class)**. In IntelliJ IDEA, run `AssignmentTwo`
 directly; the project SDK must be 17 or newer.
+
+A task terminal does not always pass the keyboard to the program it starts, so the menu is
+easiest to use from the terminal itself: click the terminal, `cd` to the project folder and
+type `java -cp bin AssignmentTwo`. There the menu answers `1`, `2`, `3` and comes back each
+time until `0`.
 
 `.vscode\settings.json` declares `src` as the only source folder of the Java project. That is
 deliberate: every file in `standalone\` carries its own copies of the classes it needs, and

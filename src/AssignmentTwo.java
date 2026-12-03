@@ -13,6 +13,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 
 /**
  * The entry point that demonstrates every part of the theme park system.
@@ -27,6 +28,9 @@ import java.util.concurrent.TimeUnit;
  */
 public class AssignmentTwo {
 
+    /** How long a run without a console waits for the first typed choice before it gives up. */
+    private static final int WAIT_FOR_A_CHOICE_SECONDS = 5;
+
     /**
      * Utility class: the demonstration only needs {@code main}.
      */
@@ -37,18 +41,18 @@ public class AssignmentTwo {
     /**
      * Runs the program.
      *
-     * <p>Started with no argument at a keyboard, the program first asks what to do: the
-     * eight demonstrations, the staff front desk where everything is typed in, or one
-     * part on its own. When the output is redirected or piped there is nobody to answer,
-     * so the eight demonstrations run straight away, which is what produces
-     * {@code sample-output.txt}.</p>
+     * <p>Started with no argument the program offers a menu and keeps offering it: the eight
+     * demonstrations, the staff front desk where everything is typed in, or one part on its
+     * own. Every answer returns to the menu, so choosing 1 and then 2 in the same session is
+     * normal.</p>
      *
-     * <p>An argument skips the question: a number runs that part, {@code interactive}
-     * opens the front desk, and {@code menu} forces the question even when the output is
-     * redirected.</p>
+     * <p>When the input has already ended — the output is being piped, or the run was
+     * started without a keyboard — there is nobody to answer, so the eight demonstrations
+     * run straight away and the session ends. {@code all} asks for that transcript
+     * explicitly, which is how {@code sample-output.txt} is produced.</p>
      *
-     * @param args optionally one part number from 1 to 8, {@code interactive}, or
-     *             {@code menu}
+     * @param args optionally one part number from 1 to 8, {@code all}, {@code interactive},
+     *             or {@code menu}
      */
     public static void main(String[] args) {
         if (args.length > 0) {
@@ -62,33 +66,61 @@ public class AssignmentTwo {
                 startMenu(new Scanner(System.in));
                 return;
             }
+            if (requested.equals("all") || requested.equals("demo") || requested.equals("0")) {
+                runAllParts();
+                return;
+            }
             int part = toPartNumber(requested);
             if (part >= 1 && part <= 8) {
                 runPart(part);
                 return;
             }
-            System.out.println("Usage: java -cp bin AssignmentTwo [1-8 | interactive | menu]");
+            System.out.println("Usage: java -cp bin AssignmentTwo [1-8 | all | interactive | menu]");
             System.out.println("Nothing was run, because '" + args[0] + "' is not a choice.");
             return;
         }
-        if (hasLiveKeyboard()) {
-            startMenu(new Scanner(System.in));
+        Scanner input = new Scanner(System.in);
+        if (aChoiceIsComing(input)) {
+            startMenu(input);
         } else {
             runAllParts();
         }
     }
 
     /**
-     * Reports whether a person is there to answer a question.
+     * Reports whether a choice can actually be typed, so the menu is offered when somebody is
+     * there to answer and skipped when the run has no keyboard behind it.
      *
-     * <p>{@code System.console()} is null whenever the output is redirected, piped or run
-     * from a task that has no terminal attached, which is exactly when a menu would only
-     * hang or print noise.</p>
+     * <p>A real terminal is recognised at once by {@code System.console()}. Started from a
+     * task or with the output redirected, there is no console, so the program waits a few
+     * seconds for the first line; if none arrives it prints the eight demonstrations instead
+     * of sitting on a prompt nobody can reach.</p>
      *
-     * @return true when the program is talking to a keyboard and a screen
+     * @param input the reader the menu would use
+     * @return true when the menu should be shown
      */
-    private static boolean hasLiveKeyboard() {
-        return System.console() != null;
+    private static boolean aChoiceIsComing(Scanner input) {
+        if (System.console() != null) {
+            return true;
+        }
+        System.out.println("[The menu opens when a choice is typed within "
+                + WAIT_FOR_A_CHOICE_SECONDS + " seconds, otherwise the eight demonstrations run.]");
+        ExecutorService probe = Executors.newSingleThreadExecutor(runnable -> {
+            Thread worker = new Thread(runnable, "menu-probe");
+            worker.setDaemon(true);
+            return worker;
+        });
+        Future<Boolean> waiting = probe.submit(input::hasNextLine);
+        try {
+            return waiting.get(WAIT_FOR_A_CHOICE_SECONDS, TimeUnit.SECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return false;
+        } catch (ExecutionException | TimeoutException noKeyboard) {
+            return false;
+        } finally {
+            probe.shutdownNow();
+        }
     }
 
     /**
@@ -100,6 +132,7 @@ public class AssignmentTwo {
      */
     private static void startMenu(Scanner input) {
         boolean open = true;
+        boolean nothingToReadYet = true;
         while (open) {
             System.out.println();
             Output.banner("PROG2004 ASSESSMENT 2 - THEME PARK SYSTEM");
@@ -108,6 +141,14 @@ public class AssignmentTwo {
             System.out.println("  2  Open the staff front desk (type visitors, staff, rides)");
             System.out.println("  3  Run one part of the brief (1-8)");
             System.out.println("  0  Quit");
+            if (!input.hasNextLine()) {
+                // No keyboard: the automated transcript is what the caller expects.
+                if (nothingToReadYet) {
+                    runAllParts();
+                }
+                return;
+            }
+            nothingToReadYet = false;
             String choice = readAnswer(input, "choice [1]: ", "1");
             switch (choice) {
                 case "1" -> runAllParts();

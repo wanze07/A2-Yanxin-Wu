@@ -28,7 +28,8 @@
             "args": [
                 "-cp",
                 "bin",
-                "AssignmentTwo"
+                "AssignmentTwo",
+                "all"
             ],
             "dependsOn": "Build all sources",
             "presentation": {
@@ -39,6 +40,23 @@
             "problemMatcher": []
         },
         {
+            "label": "Run assignment menu (type 1, 2 or 3, then again)",
+            "type": "shell",
+            "command": "java",
+            "args": [
+                "-cp",
+                "bin",
+                "AssignmentTwo",
+                "menu"
+            ],
+            "dependsOn": "Build all sources",
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated",
+                "clear": true
+            },
+            "problemMatcher": []
+        },        {
             "label": "Run front desk (typing)",
             "type": "shell",
             "command": "java",
