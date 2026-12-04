@@ -172,8 +172,21 @@ inspection — and once more when the desk closes. The file is created by the fi
 simply overwritten after that, in the same format as `park-data.txt`, so `19` (load) reads
 it back, including the operator, the visit history and the cycles already run.
 
+A record is written for everything that was typed in, not only for the objects that are
+already in use: a staff member is saved before being assigned to a ride, a visitor before
+joining a line, and a ride before choice `6` registers it. The save therefore mirrors the
+session rather than only the registered part of the park.
+
 ```
   [main] AUTOSAVE | 1 attraction(s) and 1 served visitor(s) written to park-autosave.txt
+```
+
+What the file looks like after typing staff `101`, ride `R101` and visitor `2001`:
+
+```
+STAFF|101|Alice|30|Ride Operator
+VISITOR|2001|Eve|20|Day Pass
+ATTRACTION|Ride|R101|RollerCoaster|4|0|
 ```
 
 Choice `21` switches the automatic save off and on again; the menu shows its state on the

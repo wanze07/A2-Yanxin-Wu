@@ -1533,6 +1533,70 @@ class ParkManager {
     /** The same attractions in registration order, used for readable reports. */
     private final List<Attraction> registrationOrder = new ArrayList<>();
 
+    /** Staff admitted to the park, keyed by identifier, in the order they were typed in. */
+    private final Map<String, Staff> staffById = new LinkedHashMap<>();
+
+    /** Visitors admitted to the park, keyed by identifier, in the order they were typed in. */
+    private final Map<String, Visitor> visitorById = new LinkedHashMap<>();
+
+    /**
+     * Registers a member of staff with the park, so staff typed in are saved and listed
+     * even before they are given an attraction to run.
+     *
+     * @param staff the staff member to add
+     * @return true when the staff member was added, false when that identifier is taken
+     * @throws IllegalArgumentException if the staff member is null
+     */
+    public boolean registerStaff(Staff staff) {
+        if (staff == null) {
+            throw new IllegalArgumentException("A staff member is required to register.");
+        }
+        if (staffById.containsKey(staff.getId())) {
+            Output.log("PARK | staff " + staff.getId() + " is already registered, registration refused");
+            return false;
+        }
+        staffById.put(staff.getId(), staff);
+        return true;
+    }
+
+    /**
+     * Registers a visitor with the park, so a visitor typed in is saved and listed before
+     * they have joined a line.
+     *
+     * @param visitor the visitor to add
+     * @return true when the visitor was added, false when that identifier is taken
+     * @throws IllegalArgumentException if the visitor is null
+     */
+    public boolean registerVisitor(Visitor visitor) {
+        if (visitor == null) {
+            throw new IllegalArgumentException("A visitor is required to register.");
+        }
+        if (visitorById.containsKey(visitor.getId())) {
+            Output.log("PARK | visitor " + visitor.getId() + " is already registered, registration refused");
+            return false;
+        }
+        visitorById.put(visitor.getId(), visitor);
+        return true;
+    }
+
+    /**
+     * Reports the staff registered with the park, in the order they were registered.
+     *
+     * @return an unmodifiable view of the registered staff
+     */
+    public Collection<Staff> getAllStaff() {
+        return Collections.unmodifiableCollection(staffById.values());
+    }
+
+    /**
+     * Reports the visitors registered with the park, in the order they were registered.
+     *
+     * @return an unmodifiable view of the registered visitors
+     */
+    public Collection<Visitor> getAllVisitors() {
+        return Collections.unmodifiableCollection(visitorById.values());
+    }
+
     /**
      * Registers an attraction with the park.
      *
@@ -1798,6 +1862,12 @@ public final class ParkStorage {
 
         Map<String, Staff> staffById = new LinkedHashMap<>();
         Map<String, Visitor> visitorById = new LinkedHashMap<>();
+        for (Staff staff : park.getAllStaff()) {
+            staffById.putIfAbsent(staff.getId(), staff);
+        }
+        for (Visitor visitor : park.getAllVisitors()) {
+            visitorById.putIfAbsent(visitor.getId(), visitor);
+        }
         for (Attraction attraction : park.getAllAttractions()) {
             if (attraction.getOperator() != null) {
                 staffById.putIfAbsent(attraction.getOperator().getId(), attraction.getOperator());
@@ -1913,6 +1983,12 @@ public final class ParkStorage {
                 attractionsById, visitorById);
         skippedLines += attachReferences(historyReferences, "history",
                 attractionsById, visitorById);
+        for (Staff staff : staffById.values()) {
+            park.registerStaff(staff);
+        }
+        for (Visitor visitor : visitorById.values()) {
+            park.registerVisitor(visitor);
+        }
 
         Output.log("RESTORE | restored " + park.getAttractionCount() + " attraction(s), "
                 + staffById.size() + " staff member(s) and " + visitorById.size()

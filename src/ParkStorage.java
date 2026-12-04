@@ -84,6 +84,12 @@ public final class ParkStorage {
 
         Map<String, Staff> staffById = new LinkedHashMap<>();
         Map<String, Visitor> visitorById = new LinkedHashMap<>();
+        for (Staff staff : park.getAllStaff()) {
+            staffById.putIfAbsent(staff.getId(), staff);
+        }
+        for (Visitor visitor : park.getAllVisitors()) {
+            visitorById.putIfAbsent(visitor.getId(), visitor);
+        }
         for (Attraction attraction : park.getAllAttractions()) {
             if (attraction.getOperator() != null) {
                 staffById.putIfAbsent(attraction.getOperator().getId(), attraction.getOperator());
@@ -199,6 +205,12 @@ public final class ParkStorage {
                 attractionsById, visitorById);
         skippedLines += attachReferences(historyReferences, "history",
                 attractionsById, visitorById);
+        for (Staff staff : staffById.values()) {
+            park.registerStaff(staff);
+        }
+        for (Visitor visitor : visitorById.values()) {
+            park.registerVisitor(visitor);
+        }
 
         Output.log("RESTORE | restored " + park.getAttractionCount() + " attraction(s), "
                 + staffById.size() + " staff member(s) and " + visitorById.size()

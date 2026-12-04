@@ -182,9 +182,10 @@ public class FrontDesk {
         if (autoSaveFile == null) {
             return;
         }
-        if (ParkStorage.save(park, autoSaveFile)) {
-            System.out.println("  [main] AUTOSAVE | " + park.getAttractionCount()
-                    + " attraction(s) and " + park.collectDistinctVisitors().size()
+        ParkManager snapshot = parkToSave();
+        if (ParkStorage.save(snapshot, autoSaveFile)) {
+            System.out.println("  [main] AUTOSAVE | " + snapshot.getAttractionCount()
+                    + " attraction(s) and " + snapshot.collectDistinctVisitors().size()
                     + " served visitor(s) written to " + autoSaveFile);
         } else {
             System.out.println("  [main] AUTOSAVE | " + autoSaveFile
@@ -258,6 +259,7 @@ public class FrontDesk {
         }
         Visitor visitor = new Visitor(id, name, age, ticket);
         visitors.put(visitor.getId(), visitor);
+        park.registerVisitor(visitor);
         System.out.println("  Added " + visitor);
     }
 
@@ -283,6 +285,7 @@ public class FrontDesk {
         }
         Staff member = new Staff(id, name, age, role);
         staffMembers.put(member.getId(), member);
+        park.registerStaff(member);
         System.out.println("  Added " + member);
     }
 
@@ -563,6 +566,30 @@ public class FrontDesk {
         return total;
     }
 
+    /**
+     * Collects everything typed in this session into one park, so a save records the whole
+     * session rather than only the attractions that were registered.
+     *
+     * <p>The attractions, staff and visitors are the same objects the session works with,
+     * so operators, waiting lines and visit histories come along unchanged. Registration
+     * only decides what may be operated; it does not decide what is worth saving.</p>
+     *
+     * @return a park that holds every typed object
+     */
+    private ParkManager parkToSave() {
+        ParkManager snapshot = new ParkManager();
+        for (Attraction attraction : attractions.values()) {
+            snapshot.registerAttraction(attraction);
+        }
+        for (Staff staff : staffMembers.values()) {
+            snapshot.registerStaff(staff);
+        }
+        for (Visitor visitor : visitors.values()) {
+            snapshot.registerVisitor(visitor);
+        }
+        return snapshot;
+    }
+
     // ------------------------------------------------------------------------------------
     // Files
     // ------------------------------------------------------------------------------------
@@ -576,8 +603,9 @@ public class FrontDesk {
         if (fileName == null) {
             return;
         }
-        if (ParkStorage.save(park, fileName)) {
-            System.out.println("  saved " + park.getAttractionCount()
+        ParkManager snapshot = parkToSave();
+        if (ParkStorage.save(snapshot, fileName)) {
+            System.out.println("  saved " + snapshot.getAttractionCount()
                     + " attraction(s) to " + fileName);
         } else {
             System.out.println("  " + fileName + " could not be written.");
@@ -600,10 +628,18 @@ public class FrontDesk {
         }
         park = restored;
         attractions.clear();
+        visitors.clear();
+        staffMembers.clear();
         registered.clear();
         for (Attraction attraction : park.getAllAttractions()) {
             attractions.put(attraction.getAttractionId(), attraction);
             registered.add(attraction.getAttractionId());
+        }
+        for (Staff staff : park.getAllStaff()) {
+            staffMembers.put(staff.getId(), staff);
+        }
+        for (Visitor visitor : park.getAllVisitors()) {
+            visitors.put(visitor.getId(), visitor);
         }
         System.out.println("  loaded " + park.getAttractionCount()
                 + " attraction(s) from " + fileName);
