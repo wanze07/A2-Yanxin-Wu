@@ -8,7 +8,6 @@ public class Staff extends Person {
     private static final int MIN_ROLE_LENGTH = 2;
     private static final int MAX_ROLE_LENGTH = 40;
     private final String role;
-
     public Staff(String id, String name, int age, String role) {
         super(id, name, age);
         this.role = validateRole(role);
@@ -79,8 +78,7 @@ public class Staff extends Person {
                 + target.getInspectionStatus());
     }
 
-    @Override
-    public String toString() {
+    @Override public String toString() {
         return "Staff { " + describeCore() + " | role " + role + " }";
     }
 }

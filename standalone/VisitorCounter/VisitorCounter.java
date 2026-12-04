@@ -135,7 +135,6 @@ public class VisitorCounter {
 
     /** The park-wide total of visitors served, updated safely from many threads. */
     private final AtomicInteger totalServed = new AtomicInteger(0);
-
     public void addVisitorsServed(int servedVisitors) {
         if (servedVisitors < 0) {
             throw new IllegalArgumentException("Served count cannot be negative: " + servedVisitors);

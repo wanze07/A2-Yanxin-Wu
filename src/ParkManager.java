@@ -25,7 +25,6 @@ public class ParkManager {
 
     /** Visitors admitted to the park, keyed by identifier, in the order they were typed in. */
     private final Map<String, Visitor> visitorById = new LinkedHashMap<>();
-
     public boolean registerStaff(Staff staff) {
         if (staff == null) {
             throw new IllegalArgumentException("A staff member is required to register.");

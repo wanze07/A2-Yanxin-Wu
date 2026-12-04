@@ -41,6 +41,7 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
 /** Small helper that puts every console message in a consistent shape.
  * @author Yanxin Wu
@@ -85,7 +86,6 @@ abstract class Person {
     private final String id;
     private final String name;
     private final int age;
-
     protected Person(String id, String name, int age) {
         this.id = validateId(id);
         this.name = validateName(name);
@@ -144,8 +144,7 @@ abstract class Person {
         return "id " + id + " | " + name + " | age " + age;
     }
 
-    @Override
-    public abstract String toString();
+    @Override public abstract String toString();
 }
 
 
@@ -159,7 +158,6 @@ class Visitor extends Person implements Comparable<Visitor> {
     private static final int MIN_TICKET_LENGTH = 2;
     private static final int MAX_TICKET_LENGTH = 30;
     private final String ticketType;
-
     public Visitor(String id, String name, int age, String ticketType) {
         super(id, name, age);
         this.ticketType = validateTicketType(ticketType);
@@ -175,8 +173,7 @@ class Visitor extends Person implements Comparable<Visitor> {
         }
         String trimmed = ticketType.trim();
         if (trimmed.length() < MIN_TICKET_LENGTH || trimmed.length() > MAX_TICKET_LENGTH) {
-            throw new IllegalArgumentException(
-                    "A ticket type must be between " + MIN_TICKET_LENGTH + " and "
+            throw new IllegalArgumentException("A ticket type must be between " + MIN_TICKET_LENGTH + " and "
                             + MAX_TICKET_LENGTH + " characters, got: " + trimmed);
         }
         return trimmed;
@@ -186,8 +183,7 @@ class Visitor extends Person implements Comparable<Visitor> {
         return ticketType;
     }
 
-    @Override
-    public int compareTo(Visitor other) {
+    @Override public int compareTo(Visitor other) {
         if (other == null) {
             throw new IllegalArgumentException("Cannot compare a visitor with null.");
         }
@@ -198,8 +194,7 @@ class Visitor extends Person implements Comparable<Visitor> {
         return getName().compareToIgnoreCase(other.getName());
     }
 
-    @Override
-    public boolean equals(Object other) {
+    @Override public boolean equals(Object other) {
         if (this == other) {
             return true;
         }
@@ -210,13 +205,11 @@ class Visitor extends Person implements Comparable<Visitor> {
         return getId().equals(that.getId());
     }
 
-    @Override
-    public int hashCode() {
+    @Override public int hashCode() {
         return Objects.hash(getId());
     }
 
-    @Override
-    public String toString() {
+    @Override public String toString() {
         return "Visitor { " + describeCore() + " | ticket " + ticketType + " }";
     }
 }
@@ -231,7 +224,6 @@ class Staff extends Person {
     private static final int MIN_ROLE_LENGTH = 2;
     private static final int MAX_ROLE_LENGTH = 40;
     private final String role;
-
     public Staff(String id, String name, int age, String role) {
         super(id, name, age);
         this.role = validateRole(role);
@@ -302,8 +294,7 @@ class Staff extends Person {
                 + target.getInspectionStatus());
     }
 
-    @Override
-    public String toString() {
+    @Override public String toString() {
         return "Staff { " + describeCore() + " | role " + role + " }";
     }
 }
@@ -315,17 +306,11 @@ class Staff extends Person {
 interface Inspectable {
 
     String getInspectableId();
-
     String getInspectableName();
-
     void closeForInspection(String inspectorName);
-
     void recordInspectionResult(String inspectorName, String result);
-
     void reopenAfterInspection();
-
     boolean isClosed();
-
     String getInspectionStatus();
 }
 
@@ -348,7 +333,6 @@ abstract class Attraction {
     private Staff operator;
     private int cyclesCompleted;
     private int lastCycleServed;
-
     protected Attraction(String attractionId, String name, int visitorsPerCycle) {
         this.attractionId = validateId(attractionId);
         this.name = validateName(name);
@@ -394,7 +378,6 @@ abstract class Attraction {
 
     public abstract String getKind();
     public abstract int runCycle();
-
     public String getAttractionId() {
         return attractionId;
     }
@@ -444,8 +427,7 @@ abstract class Attraction {
             Output.log("OPERATOR | " + attractionId + " | " + operator.getLabel()
                     + " is replaced by " + staff.getLabel());
         } else {
-            Output.log("OPERATOR | " + attractionId + " | " + staff.getLabel()
-                    + " is now running " + name);
+            Output.log("OPERATOR | " + attractionId + " | " + staff.getLabel() + " is now running " + name);
         }
         operator = staff;
         return true;
@@ -514,27 +496,23 @@ abstract class Attraction {
     }
 
     public synchronized void displayVisitHistory() {
-        showHistory("visit history, in service order (" + Output.visitors(visitHistory.size()) + ")",
-                visitHistory, Visitor::toString);
+        showHistory("visit history, in service order (" + Output.visitors(visitHistory.size()) + ")", visitHistory, Visitor::toString);
     }
 
     public synchronized void displayVisitHistoryByAge() {
         List<Visitor> ordered = new ArrayList<>(visitHistory);
         ordered.sort(null);
-        showHistory("visit history, ordered by age (youngest first)", ordered,
-                visitor -> "age " + visitor.getAge() + " - " + visitor);
+        showHistory("visit history, ordered by age (youngest first)", ordered, visitor -> "age " + visitor.getAge() + " - " + visitor);
     }
 
     public synchronized void displayVisitHistoryByNameThenId() {
         List<Visitor> ordered = new ArrayList<>(visitHistory);
         ordered.sort(Comparator.comparing(Visitor::getName).thenComparing(Visitor::getId));
-        showHistory("visit history, ordered by name then by visitor id (age not used)", ordered,
-                visitor -> visitor.getName() + " [id " + visitor.getId() + "]");
+        showHistory("visit history, ordered by name then by visitor id (age not used)", ordered, visitor -> visitor.getName() + " [id " + visitor.getId() + "]");
     }
 
     /** Prints one numbered listing, so the three orders share a single loop. */
-    private void showHistory(String title, List<Visitor> ordered,
-            java.util.function.Function<Visitor, String> line) {
+    private void showHistory(String title, List<Visitor> ordered, java.util.function.Function<Visitor, String> line) {
         Output.log("HISTORY | " + attractionId + " | " + title + ":");
         if (ordered.isEmpty()) {
             System.out.println("    (nobody has been served yet)");
@@ -579,8 +557,7 @@ abstract class Attraction {
         return new ArrayList<>(visitHistory);
     }
 
-    @Override
-    public String toString() {
+    @Override public String toString() {
         String operatorText = operator == null ? "unstaffed" : operator.getLabel();
         return getKind() + " { id " + attractionId + " | " + name + " | operator " + operatorText
                 + " | " + visitorsPerCycle + " per cycle | " + getCyclesCompleted() + " cycle(s) run"
@@ -600,7 +577,6 @@ class Ride extends Attraction implements Inspectable {
     private String currentInspector;
     private String lastInspectionResult = "no inspection recorded";
     private String lastInspector = "nobody";
-
     public Ride(String attractionId, String name) {
         this(attractionId, name, DEFAULT_SEATS_PER_CYCLE);
     }
@@ -609,13 +585,11 @@ class Ride extends Attraction implements Inspectable {
         super(attractionId, name, visitorsPerCycle);
     }
 
-    @Override
-    public String getKind() {
+    @Override public String getKind() {
         return "Ride";
     }
 
-    @Override
-    public synchronized int runCycle() {
+    @Override public synchronized int runCycle() {
         Output.log("RUN | " + getAttractionId() + " | ride prepares to dispatch");
         if (!hasOperator()) {
             Output.log("RUN | " + getAttractionId() + " | refused: no operator is assigned");
@@ -638,18 +612,15 @@ class Ride extends Attraction implements Inspectable {
         return served;
     }
 
-    @Override
-    public String getInspectableId() {
+    @Override public String getInspectableId() {
         return getAttractionId();
     }
 
-    @Override
-    public String getInspectableName() {
+    @Override public String getInspectableName() {
         return getName();
     }
 
-    @Override
-    public synchronized void closeForInspection(String inspectorName) {
+    @Override public synchronized void closeForInspection(String inspectorName) {
         if (inspectorName == null || inspectorName.isBlank()) {
             throw new IllegalArgumentException("An inspector name is required.");
         }
@@ -660,12 +631,10 @@ class Ride extends Attraction implements Inspectable {
         }
         closedForInspection = true;
         currentInspector = inspectorName.trim();
-        Output.log("INSPECT | " + getAttractionId() + " | ride closed for inspection by "
-                + currentInspector);
+        Output.log("INSPECT | " + getAttractionId() + " | ride closed for inspection by " + currentInspector);
     }
 
-    @Override
-    public synchronized void recordInspectionResult(String inspectorName, String result) {
+    @Override public synchronized void recordInspectionResult(String inspectorName, String result) {
         if (!closedForInspection) {
             throw new IllegalStateException(
                     "An inspection result can only be recorded while the ride is closed for inspection.");
@@ -678,8 +647,7 @@ class Ride extends Attraction implements Inspectable {
         Output.log("INSPECT | " + getAttractionId() + " | result recorded: " + lastInspectionResult);
     }
 
-    @Override
-    public synchronized void reopenAfterInspection() {
+    @Override public synchronized void reopenAfterInspection() {
         if (!closedForInspection) {
             Output.log("INSPECT | " + getAttractionId() + " | the ride is already open");
             return;
@@ -689,13 +657,11 @@ class Ride extends Attraction implements Inspectable {
         Output.log("INSPECT | " + getAttractionId() + " | ride reopened after inspection");
     }
 
-    @Override
-    public synchronized boolean isClosed() {
+    @Override public synchronized boolean isClosed() {
         return closedForInspection;
     }
 
-    @Override
-    public synchronized String getInspectionStatus() {
+    @Override public synchronized String getInspectionStatus() {
         if (closedForInspection) {
             return "CLOSED for inspection by " + currentInspector;
         }
@@ -710,7 +676,6 @@ class Ride extends Attraction implements Inspectable {
 class Show extends Attraction {
 
     public static final int DEFAULT_SEATS_PER_CYCLE = 6;
-
     public Show(String attractionId, String name) {
         this(attractionId, name, DEFAULT_SEATS_PER_CYCLE);
     }
@@ -719,13 +684,11 @@ class Show extends Attraction {
         super(attractionId, name, visitorsPerCycle);
     }
 
-    @Override
-    public String getKind() {
+    @Override public String getKind() {
         return "Show";
     }
 
-    @Override
-    public synchronized int runCycle() {
+    @Override public synchronized int runCycle() {
         Output.log("RUN | " + getAttractionId() + " | show prepares a performance");
         if (!hasOperator()) {
             Output.log("RUN | " + getAttractionId() + " | refused: no operator is assigned");
@@ -757,7 +720,6 @@ class Toilet implements Inspectable {
     private String currentInspector;
     private String lastInspectionResult = "no inspection recorded";
     private String lastInspector = "nobody";
-
     public Toilet(String facilityId, String name) {
         this.facilityId = validateText(facilityId, MAX_ID_LENGTH, "facility id");
         this.name = validateText(name, MAX_NAME_LENGTH, "facility name");
@@ -775,24 +737,20 @@ class Toilet implements Inspectable {
         return trimmed;
     }
 
-    @Override
-    public String getInspectableId() {
+    @Override public String getInspectableId() {
         return facilityId;
     }
 
-    @Override
-    public String getInspectableName() {
+    @Override public String getInspectableName() {
         return name;
     }
 
-    @Override
-    public synchronized void closeForInspection(String inspectorName) {
+    @Override public synchronized void closeForInspection(String inspectorName) {
         if (inspectorName == null || inspectorName.isBlank()) {
             throw new IllegalArgumentException("An inspector name is required.");
         }
         if (closedForInspection) {
-            Output.log("INSPECT | " + facilityId + " | already closed for inspection by "
-                    + currentInspector);
+            Output.log("INSPECT | " + facilityId + " | already closed for inspection by " + currentInspector);
             return;
         }
         closedForInspection = true;
@@ -800,8 +758,7 @@ class Toilet implements Inspectable {
         Output.log("INSPECT | " + facilityId + " | toilet closed for inspection by " + currentInspector);
     }
 
-    @Override
-    public synchronized void recordInspectionResult(String inspectorName, String result) {
+    @Override public synchronized void recordInspectionResult(String inspectorName, String result) {
         if (!closedForInspection) {
             throw new IllegalStateException(
                     "An inspection result can only be recorded while the toilet is closed for inspection.");
@@ -814,8 +771,7 @@ class Toilet implements Inspectable {
         Output.log("INSPECT | " + facilityId + " | result recorded: " + lastInspectionResult);
     }
 
-    @Override
-    public synchronized void reopenAfterInspection() {
+    @Override public synchronized void reopenAfterInspection() {
         if (!closedForInspection) {
             Output.log("INSPECT | " + facilityId + " | the toilet is already open");
             return;
@@ -825,21 +781,18 @@ class Toilet implements Inspectable {
         Output.log("INSPECT | " + facilityId + " | toilet reopened after inspection");
     }
 
-    @Override
-    public synchronized boolean isClosed() {
+    @Override public synchronized boolean isClosed() {
         return closedForInspection;
     }
 
-    @Override
-    public synchronized String getInspectionStatus() {
+    @Override public synchronized String getInspectionStatus() {
         if (closedForInspection) {
             return "CLOSED for inspection by " + currentInspector;
         }
         return "OPEN | last inspection: " + lastInspectionResult + " (by " + lastInspector + ")";
     }
 
-    @Override
-    public String toString() {
+    @Override public String toString() {
         return "Toilet { id " + facilityId + " | " + name + " | " + getInspectionStatus() + " }";
     }
 }
@@ -862,7 +815,6 @@ class ParkManager {
 
     /** Visitors admitted to the park, keyed by identifier, in the order they were typed in. */
     private final Map<String, Visitor> visitorById = new LinkedHashMap<>();
-
     public boolean registerStaff(Staff staff) {
         if (staff == null) {
             throw new IllegalArgumentException("A staff member is required to register.");
@@ -1024,7 +976,6 @@ final class ParkStorage {
     private static final String TYPE_ATTRACTION = "ATTRACTION";
     private static final String TYPE_QUEUE = "QUEUE";
     private static final String TYPE_HISTORY = "HISTORY";
-
     private ParkStorage() {
         // no instances required
     }
@@ -1060,22 +1011,16 @@ final class ParkStorage {
         Path path = Paths.get(fileName);
         try (BufferedWriter writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
             for (Staff staff : staffById.values()) {
-                writer.write(join(TYPE_STAFF, staff.getId(), staff.getName(),
-                        String.valueOf(staff.getAge()), staff.getRole()));
+                writer.write(join(TYPE_STAFF, staff.getId(), staff.getName(), String.valueOf(staff.getAge()), staff.getRole()));
                 writer.newLine();
             }
             for (Visitor visitor : visitorById.values()) {
-                writer.write(join(TYPE_VISITOR, visitor.getId(), visitor.getName(),
-                        String.valueOf(visitor.getAge()), visitor.getTicketType()));
+                writer.write(join(TYPE_VISITOR, visitor.getId(), visitor.getName(), String.valueOf(visitor.getAge()), visitor.getTicketType()));
                 writer.newLine();
             }
             for (Attraction attraction : park.getAllAttractions()) {
-                String operatorId = attraction.getOperator() == null
-                        ? "" : attraction.getOperator().getId();
-                writer.write(join(TYPE_ATTRACTION, attraction.getKind(),
-                        attraction.getAttractionId(), attraction.getName(),
-                        String.valueOf(attraction.getVisitorsPerCycle()),
-                        String.valueOf(attraction.getCyclesCompleted()), operatorId));
+                String operatorId = attraction.getOperator() == null ? "" : attraction.getOperator().getId();
+                writer.write(join(TYPE_ATTRACTION, attraction.getKind(), attraction.getAttractionId(), attraction.getName(), String.valueOf(attraction.getVisitorsPerCycle()), String.valueOf(attraction.getCyclesCompleted()), operatorId));
                 writer.newLine();
             }
             for (Attraction attraction : park.getAllAttractions()) {
@@ -1121,7 +1066,6 @@ final class ParkStorage {
         List<String[]> historyReferences = new ArrayList<>();
         int lineNumber = 0;
         int skippedLines = 0;
-
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             String line;
             while ((line = reader.readLine()) != null) {
@@ -1130,8 +1074,7 @@ final class ParkStorage {
                     continue;
                 }
                 try {
-                    readLine(line, staffById, visitorById, attractionsById,
-                            queueReferences, historyReferences);
+                    readLine(line, staffById, visitorById, attractionsById, queueReferences, historyReferences);
                 } catch (RuntimeException malformed) {
                     skippedLines++;
                     Output.log("RESTORE | line " + lineNumber + " skipped: " + malformed.getMessage());
@@ -1149,10 +1092,8 @@ final class ParkStorage {
                 Output.log("RESTORE | duplicate attraction id " + attraction.getAttractionId() + " skipped");
             }
         }
-        skippedLines += attachReferences(queueReferences, "waiting line",
-                attractionsById, visitorById);
-        skippedLines += attachReferences(historyReferences, "history",
-                attractionsById, visitorById);
+        skippedLines += attachReferences(queueReferences, "waiting line", attractionsById, visitorById);
+        skippedLines += attachReferences(historyReferences, "history", attractionsById, visitorById);
         for (Staff staff : staffById.values()) {
             park.registerStaff(staff);
         }
@@ -1167,25 +1108,18 @@ final class ParkStorage {
         return park;
     }
 
-    private static void readLine(String line,
-                                 Map<String, Staff> staffById,
-                                 Map<String, Visitor> visitorById,
-                                 Map<String, Attraction> attractionsById,
-                                 List<String[]> queueReferences,
-                                 List<String[]> historyReferences) {
+    private static void readLine(String line, Map<String, Staff> staffById, Map<String, Visitor> visitorById, Map<String, Attraction> attractionsById, List<String[]> queueReferences, List<String[]> historyReferences) {
         String[] values = line.split(Pattern.quote(SEPARATOR), -1);
         String type = values[0].trim().toUpperCase();
         switch (type) {
             case TYPE_STAFF -> {
                 requireValues(values, 5, TYPE_STAFF);
-                Staff staff = new Staff(values[1], values[2],
-                        Integer.parseInt(values[3].trim()), values[4]);
+                Staff staff = new Staff(values[1], values[2], Integer.parseInt(values[3].trim()), values[4]);
                 staffById.put(staff.getId(), staff);
             }
             case TYPE_VISITOR -> {
                 requireValues(values, 5, TYPE_VISITOR);
-                Visitor visitor = new Visitor(values[1], values[2],
-                        Integer.parseInt(values[3].trim()), values[4]);
+                Visitor visitor = new Visitor(values[1], values[2], Integer.parseInt(values[3].trim()), values[4]);
                 visitorById.put(visitor.getId(), visitor);
             }
             case TYPE_ATTRACTION -> {
@@ -1239,10 +1173,7 @@ final class ParkStorage {
         }
     }
 
-    private static int attachReferences(List<String[]> references,
-                                        String description,
-                                        Map<String, Attraction> attractionsById,
-                                        Map<String, Visitor> visitorById) {
+    private static int attachReferences(List<String[]> references, String description, Map<String, Attraction> attractionsById, Map<String, Visitor> visitorById) {
         int problems = 0;
         for (String[] reference : references) {
             Attraction attraction = attractionsById.get(reference[0]);
@@ -1276,7 +1207,6 @@ class AttractionRunner implements Runnable {
     private final Attraction attraction;
     private final int cyclesToRun;
     private final VisitorCounter counter;
-
     public AttractionRunner(Attraction attraction, int cyclesToRun, VisitorCounter counter) {
         if (attraction == null) {
             throw new IllegalArgumentException("An attraction is required to run.");
@@ -1292,8 +1222,7 @@ class AttractionRunner implements Runnable {
         this.counter = counter;
     }
 
-    @Override
-    public void run() {
+    @Override public void run() {
         String worker = Thread.currentThread().getName();
         Output.log("WORKER | " + worker + " starts " + cyclesToRun + " cycle(s) for "
                 + attraction.getAttractionId());
@@ -1317,7 +1246,6 @@ class VisitorCounter {
 
     /** The park-wide total of visitors served, updated safely from many threads. */
     private final AtomicInteger totalServed = new AtomicInteger(0);
-
     public void addVisitorsServed(int servedVisitors) {
         if (servedVisitors < 0) {
             throw new IllegalArgumentException("Served count cannot be negative: " + servedVisitors);
@@ -1363,7 +1291,6 @@ class FrontDesk {
     /** Choices that change the park, so the automatic save only runs when there is news. */
     private static final Set<String> TYPING_CHOICES = Set.of(
             "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12");
-
     private boolean running = true;
 
     /** Ends the running command when the input is over, so no method has to test for it. */
@@ -1673,20 +1600,17 @@ class FrontDesk {
     // ----------------------------------- files -----------------------------------
 
     private void savePark() {
-        String fileName = ask("  file name [" + ParkStorage.DEFAULT_FILE_NAME + "]: ",
-                ParkStorage.DEFAULT_FILE_NAME);
+        String fileName = ask("  file name [" + ParkStorage.DEFAULT_FILE_NAME + "]: ", ParkStorage.DEFAULT_FILE_NAME);
         ParkManager snapshot = parkToSave();
         if (ParkStorage.save(snapshot, fileName)) {
-            System.out.println("  saved " + snapshot.getAttractionCount()
-                    + " attraction(s) to " + fileName);
+            System.out.println("  saved " + snapshot.getAttractionCount() + " attraction(s) to " + fileName);
         } else {
             System.out.println("  " + fileName + " could not be written.");
         }
     }
 
     private void loadPark() {
-        String fileName = ask("  file name [" + ParkStorage.DEFAULT_FILE_NAME + "]: ",
-                ParkStorage.DEFAULT_FILE_NAME);
+        String fileName = ask("  file name [" + ParkStorage.DEFAULT_FILE_NAME + "]: ", ParkStorage.DEFAULT_FILE_NAME);
         ParkManager restored = ParkStorage.load(fileName);
         if (restored == null) {
             System.out.println("  nothing was loaded, the typed park is unchanged.");
@@ -1707,8 +1631,7 @@ class FrontDesk {
         for (Visitor visitor : park.getAllVisitors()) {
             visitors.put(visitor.getId(), visitor);
         }
-        System.out.println("  loaded " + park.getAttractionCount()
-                + " attraction(s) from " + fileName);
+        System.out.println("  loaded " + park.getAttractionCount() + " attraction(s) from " + fileName);
     }
 
     // ------------------------- picking something already typed -------------------------
@@ -1744,15 +1667,13 @@ class FrontDesk {
     }
 
     private Visitor addVisitorNamed(String id) {
-        Visitor visitor = new Visitor(id, ask("  name: "), askInt("  age", 25),
-                ask("  ticket type [Day Pass]: ", Visitor.DEFAULT_TICKET_TYPE));
+        Visitor visitor = new Visitor(id, ask("  name: "), askInt("  age", 25), ask("  ticket type [Day Pass]: ", Visitor.DEFAULT_TICKET_TYPE));
         visitors.put(visitor.getId(), visitor);
         return visitor;
     }
 
     private Staff addStaffNamed(String id) {
-        Staff member = new Staff(id, ask("  name: "), askInt("  age", 30),
-                ask("  role [" + Staff.DEFAULT_ROLE + "]: ", Staff.DEFAULT_ROLE));
+        Staff member = new Staff(id, ask("  name: "), askInt("  age", 30), ask("  role [" + Staff.DEFAULT_ROLE + "]: ", Staff.DEFAULT_ROLE));
         staffMembers.put(member.getId(), member);
         return member;
     }
@@ -1830,44 +1751,35 @@ public class AssignmentTwo {
 
     private static final int HINT_AFTER_SECONDS = 20;
     private static volatile boolean aChoiceWasTyped;
-
     private AssignmentTwo() {
         // no instances required
     }
 
     public static void main(String[] args) {
-        if (args.length > 0) {
-            String requested = args[0].trim().toLowerCase();
-            if (requested.equals("interactive") || requested.equals("i")
-                    || requested.equals("desk")) {
-                FrontDesk.run(new Scanner(System.in));
-                return;
-            }
-            if (requested.equals("menu") || requested.equals("m")) {
-                startMenu(new Scanner(System.in));
-                return;
-            }
-            if (requested.equals("all") || requested.equals("demo") || requested.equals("0")) {
-                runAllParts();
-                return;
-            }
-            int part = toPartNumber(requested);
-            if (part >= 1 && part <= 8) {
-                runPart(part);
-                return;
-            }
-            System.out.println("Usage: java -cp bin AssignmentTwo [1-8 | all | interactive | menu]");
-            System.out.println("Nothing was run, because '" + args[0] + "' is not a choice.");
+        if (args.length == 0) {
+            startMenu(new Scanner(System.in));
             return;
         }
-        Scanner input = new Scanner(System.in);
-        startMenu(input);
+        String requested = args[0].trim().toLowerCase();
+        switch (requested) {
+            case "interactive", "i", "desk" -> FrontDesk.run(new Scanner(System.in));
+            case "menu", "m" -> startMenu(new Scanner(System.in));
+            case "all", "demo", "0" -> runAllParts();
+            default -> {
+                int part = toPartNumber(requested);
+                if (part >= 1 && part <= 8) {
+                    runPart(part);
+                } else {
+                    System.out.println("Usage: java -cp bin AssignmentTwo [1-8 | all | interactive | menu]");
+                    System.out.println("Nothing was run, because '" + args[0] + "' is not a choice.");
+                }
+            }
+        }
     }
 
     private static void startMenu(Scanner input) {
         warnIfTheTerminalIsSilent();
-        boolean open = true;
-        while (open) {
+        while (true) {
             showMenu();
             if (!input.hasNextLine()) {
                 if (aChoiceWasTyped) {
@@ -1892,9 +1804,9 @@ public class AssignmentTwo {
                     }
                 }
                 case "0" -> {
-                    open = false;
                     System.out.println();
                     System.out.println("Program closed.");
+                    return;
                 }
                 default -> Output.log("no such choice: " + choice);
             }
@@ -1904,11 +1816,12 @@ public class AssignmentTwo {
     private static void showMenu() {
         System.out.println();
         Output.banner("PROG2004 ASSESSMENT 2 - THEME PARK SYSTEM");
-        System.out.println("  Yanxin Wu - 25259450");
-        System.out.println("  1  Run the eight demonstrations automatically");
-        System.out.println("  2  Open the staff front desk (type visitors, staff, rides)");
-        System.out.println("  3  Run one part of the brief (1-8)");
-        System.out.println("  0  Quit");
+        System.out.println("""
+                  Yanxin Wu - 25259450
+                  1  Run the eight demonstrations automatically
+                  2  Open the staff front desk (type visitors, staff, rides)
+                  3  Run one part of the brief (1-8)
+                  0  Quit""");
     }
 
     private static void warnIfTheTerminalIsSilent() {
@@ -1970,46 +1883,40 @@ public class AssignmentTwo {
         }
     }
 
+    /** Prints one indented line per object, the way the transcript shows them. */
+    private static void printAll(Object... items) {
+        for (Object item : items) {
+            System.out.println("    " + item);
+        }
+    }
+
     // PART 1 - Modelling the park's people
 
     public static void demonstratePeople() {
         Output.banner("PART 1 - MODELLING THE PARK'S PEOPLE");
-
         Staff rideOperator = new Staff("101", "Dr Alice Smith", 41, "Ride Operator");
         Staff showHost = new Staff("102", "Mr Ben Carter", 35);
         Output.log("Staff created, printed with their full details:");
-        System.out.println("    " + rideOperator);
-        System.out.println("    " + showHost);
-
-        // A visitor with an explicit ticket type, and visitors who take the default.
+        printAll(rideOperator, showHost);
         Visitor visitorA = new Visitor("1001", "Alice Chen", 24, "Annual Pass");
         Visitor visitorB = new Visitor("1002", "Bob Li", 31);
         Visitor visitorC = new Visitor("1003", "Chloe Ng", 24);
         Output.log("Visitors created, printed with their full details:");
-        System.out.println("    " + visitorA);
-        System.out.println("    " + visitorB);
-        System.out.println("    " + visitorC);
+        printAll(visitorA, visitorB, visitorC);
 
-        // A visitor whose values are not valid must be refused at construction time,
-        // so an object can never exist in an invalid state.
+        // An invalid value is refused in the constructor, so no object can be born invalid.
         try {
-            Visitor refused = new Visitor("10A1", "Typo Person", 24);
             Output.log("VALIDATION | a visitor with a non-numeric id was accepted, which is wrong: "
-                    + refused);
+                    + new Visitor("10A1", "Typo Person", 24));
         } catch (IllegalArgumentException expected) {
-            Output.log("VALIDATION | the constructor refused an invalid visitor: "
-                    + expected.getMessage());
+            Output.log("VALIDATION | the constructor refused an invalid visitor: " + expected.getMessage());
         }
 
         // The identifier decides who the person is, not the object reference.
-        Visitor samePersonDifferentObject =
-                new Visitor("1001", "Alice Chen", 24, "Day Pass");
+        Visitor samePerson = new Visitor("1001", "Alice Chen", 24, "Day Pass");
         Output.log("IDENTITY | a second object for visitor 1001 equals the first: "
-                + visitorA.equals(samePersonDifferentObject)
-                + " (hashCodes " + visitorA.hashCode() + " and "
-                + samePersonDifferentObject.hashCode() + ")");
-
-        // Ordering by age comes straight from Comparable on the visitor class.
+                + visitorA.equals(samePerson) + " (hashCodes " + visitorA.hashCode()
+                + " and " + samePerson.hashCode() + ")");
         List<Visitor> inArrivalOrder = new ArrayList<>(List.of(visitorB, visitorC, visitorA));
         Output.log("ORDER | visitors before sorting: " + labels(inArrivalOrder));
         Collections.sort(inArrivalOrder);
@@ -2020,18 +1927,13 @@ public class AssignmentTwo {
 
     public static void demonstrateAttractions() {
         Output.banner("PART 2 - MODELLING THE PARK'S ATTRACTIONS");
-
         Staff rideOperator = new Staff("101", "Dr Alice Smith", 41, "Ride Operator");
         Staff showHost = new Staff("102", "Mr Ben Carter", 35);
-
         Ride thunderLoop = new Ride("R101", "Thunder Loop", 4);
         Show aquaCircus = new Show("W201", "Aqua Circus", 6);
         Toilet gateToilet = new Toilet("T1", "Toilet near the main gate");
-
         Output.log("Attractions and facility created:");
-        System.out.println("    " + thunderLoop);
-        System.out.println("    " + aquaCircus);
-        System.out.println("    " + gateToilet);
+        printAll(thunderLoop, aquaCircus, gateToilet);
 
         // An attraction cannot run without an operator, so assignment matters.
         thunderLoop.assignOperator(rideOperator);
@@ -2044,11 +1946,9 @@ public class AssignmentTwo {
         // One contract, two unrelated kinds of object: a ride and a toilet.
         Output.log("INSPECT | the toilet is not an attraction, yet staff can inspect it:");
         rideOperator.performInspection(gateToilet, "Clean and fully stocked");
-
         Output.log("INSPECT | the ride is closed while its inspection is underway:");
         rideOperator.startInspection(thunderLoop);
-        Output.log("INSPECT | closed state visible to the rest of the park: "
-                + thunderLoop.isClosed());
+        Output.log("INSPECT | closed state visible to the rest of the park: " + thunderLoop.isClosed());
         rideOperator.completeInspection(thunderLoop, "Brake pads replaced, clearance 12 cm");
         Output.log("INSPECT | Thunder Loop reports: " + thunderLoop.getInspectionStatus());
         Output.log("INSPECT | the show is not inspectable: it is an attraction without "
@@ -2059,27 +1959,22 @@ public class AssignmentTwo {
 
     public static void demonstrateWaitingLine() {
         Output.banner("PART 3 - THE WAITING LINE");
-
         Staff rideOperator = new Staff("101", "Dr Alice Smith", 41, "Ride Operator");
         Ride thunderLoop = new Ride("R101", "Thunder Loop", 4);
         thunderLoop.assignOperator(rideOperator);
-
         Visitor visitorA = new Visitor("1001", "Alice Chen", 24, "Annual Pass");
         Visitor visitorB = new Visitor("1002", "Bob Li", 31);
         Visitor visitorC = new Visitor("1003", "Chloe Ng", 24);
-
         Output.log("QUEUE | three visitors join the line in arrival order");
-        thunderLoop.addVisitorToLine(visitorB);
-        thunderLoop.addVisitorToLine(visitorA);
-        thunderLoop.addVisitorToLine(visitorC);
+        for (Visitor visitor : List.of(visitorB, visitorA, visitorC)) {
+            thunderLoop.addVisitorToLine(visitor);
+        }
         thunderLoop.displayWaitingLine();
-
         Output.log("QUEUE | the visitor who arrived first is served next");
         Visitor served = thunderLoop.removeNextVisitorFromLine();
         Output.log("QUEUE | the park took " + (served == null ? "nobody" : served.getLabel())
                 + " from the front");
         thunderLoop.displayWaitingLine();
-
         Output.log("QUEUE | removed visitors leave the line: " + thunderLoop.getWaitingCount()
                 + " still waiting");
     }
@@ -2088,24 +1983,18 @@ public class AssignmentTwo {
 
     public static void demonstrateVisitHistory() {
         Output.banner("PART 4 - THE VISIT HISTORY");
-
         Show aquaCircus = new Show("W201", "Aqua Circus", 6);
         Visitor visitorA = new Visitor("1001", "Alice Chen", 24, "Annual Pass");
         Visitor visitorB = new Visitor("1002", "Bob Li", 31);
         Visitor visitorC = new Visitor("1003", "Chloe Ng", 24);
         Visitor visitorD = new Visitor("1004", "Dana Wu", 19, "Family Pass");
-
         Output.log("HISTORY | four admissions are recorded, Alice attends twice");
-        aquaCircus.recordVisitorInHistory(visitorB);
-        aquaCircus.recordVisitorInHistory(visitorC);
-        aquaCircus.recordVisitorInHistory(visitorA);
-        aquaCircus.recordVisitorInHistory(visitorA);
-
+        for (Visitor visitor : List.of(visitorB, visitorC, visitorA, visitorA)) {
+            aquaCircus.recordVisitorInHistory(visitor);
+        }
         aquaCircus.isInVisitHistory(visitorD);
         aquaCircus.isInVisitHistory(visitorA);
-        Output.log("HISTORY | the history holds " + aquaCircus.getVisitHistorySize()
-                + " admission(s)");
-
+        Output.log("HISTORY | the history holds " + aquaCircus.getVisitHistorySize() + " admission(s)");
         aquaCircus.displayVisitHistory();
         aquaCircus.displayVisitHistoryByAge();
         aquaCircus.displayVisitHistoryByNameThenId();
@@ -2115,60 +2004,47 @@ public class AssignmentTwo {
 
     public static void demonstrateOperatingAnAttraction() {
         Output.banner("PART 5 - OPERATING AN ATTRACTION");
-
         Staff rideOperator = new Staff("103", "Ms Cara Doyle", 29, "Ride Operator");
         Staff showHost = new Staff("104", "Mr Dan Ellis", 33, "Show Host");
-
         Ride skyWheel = new Ride("R102", "Sky Wheel", 3);
         Show lanternShow = new Show("W202", "Lantern Parade", 5);
-
-        // A ride starts unstaffed, so the first attempt is correctly refused.
         Output.log("RUN | Sky Wheel is unstaffed, so it must refuse to run");
         skyWheel.runCycle();
-
         skyWheel.assignOperator(rideOperator);
-        skyWheel.addVisitorToLine(new Visitor("1005", "Eve Tan", 27));
-        skyWheel.addVisitorToLine(new Visitor("1006", "Finn Ng", 30));
-        skyWheel.addVisitorToLine(new Visitor("1007", "Gina Park", 24));
-        skyWheel.addVisitorToLine(new Visitor("1008", "Hugo Lin", 35, "Family Pass"));
-        skyWheel.addVisitorToLine(new Visitor("1009", "Ivy Zhao", 22));
+        for (Visitor visitor : List.of(new Visitor("1005", "Eve Tan", 27), new Visitor("1006", "Finn Ng", 30), new Visitor("1007", "Gina Park", 24), new Visitor("1008", "Hugo Lin", 35, "Family Pass"), new Visitor("1009", "Ivy Zhao", 22))) {
+            skyWheel.addVisitorToLine(visitor);
+        }
         skyWheel.displayWaitingLine();
-
         Output.log("RUN | Sky Wheel runs while visitors are queued");
         int firstCycle = skyWheel.runCycle();
         Output.log("RUN | cycle served " + Output.visitors(firstCycle)
                 + ", " + skyWheel.getCyclesCompleted() + " cycle(s) so far");
         skyWheel.displayWaitingLine();
         skyWheel.displayVisitHistory();
-
         Output.log("RUN | a second cycle runs and drains the rest of the line");
         skyWheel.runCycle();
         Output.log("RUN | queue now holds " + Output.visitors(skyWheel.getWaitingCount())
                 + ", history holds " + Output.visitors(skyWheel.getVisitHistorySize())
                 + ", cycles run: " + skyWheel.getCyclesCompleted());
-
         Output.log("RUN | the queue is empty, so the ride must refuse to run");
         skyWheel.runCycle();
-
         Output.log("RUN | the ride is closed for inspection, so it must also refuse to run");
         rideOperator.startInspection(skyWheel);
         skyWheel.runCycle();
         rideOperator.completeInspection(skyWheel, "Safety bars checked");
         Output.log("RUN | after the inspection the ride is open again: "
                 + "isClosed = " + skyWheel.isClosed());
-
         Output.log("RUN | the show needs only an operator, so it runs to an empty house");
         lanternShow.assignOperator(showHost);
-        int emptyPerformance = lanternShow.runCycle();
-        Output.log("RUN | the empty performance admitted " + Output.visitors(emptyPerformance)
+        int emptyHouse = lanternShow.runCycle();
+        Output.log("RUN | the empty performance admitted " + Output.visitors(emptyHouse)
                 + " and still counted, cycles run: " + lanternShow.getCyclesCompleted());
-
-        lanternShow.addVisitorToLine(new Visitor("1010", "Jade Moore", 27, "Day Pass"));
-        lanternShow.addVisitorToLine(new Visitor("1011", "Kai Brown", 22, "Day Pass"));
-        int fullPerformance = lanternShow.runCycle();
-        Output.log("RUN | the next performance admitted " + Output.visitors(fullPerformance)
+        for (Visitor visitor : List.of(new Visitor("1010", "Jade Moore", 27, "Day Pass"), new Visitor("1011", "Kai Brown", 22, "Day Pass"))) {
+            lanternShow.addVisitorToLine(visitor);
+        }
+        int fullHouse = lanternShow.runCycle();
+        Output.log("RUN | the next performance admitted " + Output.visitors(fullHouse)
                 + ", history holds " + Output.visitors(lanternShow.getVisitHistorySize()));
-
         Output.log("RUN | a show without an operator must refuse to run");
         lanternShow.removeOperator();
         lanternShow.runCycle();
@@ -2179,23 +2055,18 @@ public class AssignmentTwo {
 
     public static void demonstrateParkManagement() {
         Output.banner("PART 6 - MANAGING THE PARK");
-
         Staff rideOperator = new Staff("101", "Dr Alice Smith", 41, "Ride Operator");
         Staff showHost = new Staff("102", "Mr Ben Carter", 35, "Show Host");
-
         ParkManager park = new ParkManager();
-
         Ride thunderLoop = new Ride("R101", "Thunder Loop", 4);
         Show aquaCircus = new Show("W201", "Aqua Circus", 6);
         Ride skyWheel = new Ride("R103", "Sky Wheel", 2);
-
-        thunderLoop.assignOperator(rideOperator);
-        aquaCircus.assignOperator(showHost);
-        skyWheel.assignOperator(rideOperator);
-
-        park.registerAttraction(thunderLoop);
-        park.registerAttraction(aquaCircus);
-        park.registerAttraction(skyWheel);
+        for (Attraction attraction : List.of(thunderLoop, aquaCircus, skyWheel)) {
+            attraction.assignOperator(attraction instanceof Show ? showHost : rideOperator);
+        }
+        for (Attraction attraction : List.of(thunderLoop, aquaCircus, skyWheel)) {
+            park.registerAttraction(attraction);
+        }
 
         Visitor visitorA = new Visitor("1001", "Alice Chen", 24, "Annual Pass");
         Visitor visitorB = new Visitor("1002", "Bob Li", 31);
@@ -2210,23 +2081,17 @@ public class AssignmentTwo {
         aquaCircus.runCycle();
         skyWheel.addVisitorToLine(visitorB);
         skyWheel.runCycle();
-
         Attraction found = park.findAttraction("W201");
         Output.log("PARK | lookup by identifier returned: "
                 + (found == null ? "nothing" : found.getKind() + " " + found.getName()));
         park.findAttraction("R999");
-
         park.displayAllAttractions();
         park.displaySeatsPerAttraction();
-
         Set<Visitor> distinct = park.collectDistinctVisitors();
         Output.log("PARK | distinct visitors are held in a HashSet, which removed the duplicates:");
-        for (Visitor visitor : park.getDistinctVisitorsInIdOrder()) {
-            System.out.println("    " + visitor.getLabel());
-        }
+        printAll(park.getDistinctVisitorsInIdOrder().toArray());
         Output.log("PARK | " + distinct.size() + " distinct visitor(s) across the park, while "
-                + "the attractions admitted "
-                + (park.getSeatCountFor("R101") + park.getSeatCountFor("W201")
+                + "the attractions admitted " + (park.getSeatCountFor("R101") + park.getSeatCountFor("W201")
                         + park.getSeatCountFor("R103")) + " seat(s) in total");
     }
 
@@ -2234,40 +2099,34 @@ public class AssignmentTwo {
 
     public static void demonstrateBackupAndRestore() {
         Output.banner("PART 7 - BACKING UP AND RESTORING THE PARK");
-
         Staff rideOperator = new Staff("105", "Ms Lila Grant", 38, "Ride Operator");
         Staff showHost = new Staff("106", "Mr Owen Hart", 44, "Show Host");
-
         ParkManager original = new ParkManager();
         Ride ferrisWheel = new Ride("R301", "Ferris Wheel", 3);
         Show puppetShow = new Show("W301", "Puppet Theatre", 4);
-        ferrisWheel.assignOperator(rideOperator);
-        puppetShow.assignOperator(showHost);
-        original.registerAttraction(ferrisWheel);
-        original.registerAttraction(puppetShow);
+        for (Attraction attraction : List.of(ferrisWheel, puppetShow)) {
+            attraction.assignOperator(attraction instanceof Show ? showHost : rideOperator);
+        }
+        for (Attraction attraction : List.of(ferrisWheel, puppetShow)) {
+            original.registerAttraction(attraction);
+        }
 
         Visitor visitorP = new Visitor("2001", "Priya Nair", 26, "Day Pass");
         Visitor visitorQ = new Visitor("2002", "Quinn Reed", 34, "Annual Pass");
         Visitor visitorR = new Visitor("2003", "Rosa Silva", 19, "Family Pass");
         Visitor visitorS = new Visitor("2004", "Sol Tanaka", 41, "Day Pass");
-
-        ferrisWheel.addVisitorToLine(visitorP);
-        ferrisWheel.addVisitorToLine(visitorQ);
-        ferrisWheel.addVisitorToLine(visitorR);
-        ferrisWheel.addVisitorToLine(visitorS);
+        for (Visitor visitor : List.of(visitorP, visitorQ, visitorR, visitorS)) {
+            ferrisWheel.addVisitorToLine(visitor);
+        }
         ferrisWheel.runCycle();
         puppetShow.addVisitorToLine(visitorQ);
         puppetShow.addVisitorToLine(visitorP);
         puppetShow.runCycle();
         puppetShow.runCycle();
-
         Output.log("BACKUP | park before saving: " + original.getAttractionCount()
                 + " attraction(s), seats served "
                 + (original.getSeatCountFor("R301") + original.getSeatCountFor("W301")));
-
-        boolean saved = ParkStorage.save(original, ParkStorage.DEFAULT_FILE_NAME);
-        Output.log("BACKUP | save returned " + saved);
-
+        Output.log("BACKUP | save returned " + ParkStorage.save(original, ParkStorage.DEFAULT_FILE_NAME));
         ParkManager restored = ParkStorage.load(ParkStorage.DEFAULT_FILE_NAME);
         if (restored == null) {
             Output.log("RESTORE | nothing could be restored");
@@ -2276,124 +2135,93 @@ public class AssignmentTwo {
 
         Output.log("RESTORE | comparing the saved park with the restored park");
         compareParks(original, restored);
-        Output.log("RESTORE | the restored park still runs: the Ferris Wheel "
-                + "serves its restored queue");
+        Output.log("RESTORE | the restored park still runs: the Ferris Wheel " + "serves its restored queue");
         restored.findAttraction("R301").runCycle();
-        Output.log("RESTORE | seats after one more restored cycle: "
-                + restored.getSeatCountFor("R301"));
-
+        Output.log("RESTORE | seats after one more restored cycle: " + restored.getSeatCountFor("R301"));
         Output.log("RESTORE | a missing file must not stop the program");
-        ParkManager missing = ParkStorage.load("park-data-that-does-not-exist.txt");
         Output.log("RESTORE | load of a missing file returned "
-                + (missing == null ? "null, and the program continues" : "a park"));
-
+                + (ParkStorage.load("park-data-that-does-not-exist.txt") == null
+                        ? "null, and the program continues" : "a park"));
         Output.log("RESTORE | a corrupted file must cost only the bad lines");
-        String corruptedFileName = "park-data-corrupted.txt";
-        writeCorruptedFile(corruptedFileName);
-        ParkManager recovered = ParkStorage.load(corruptedFileName);
+        writeCorruptedFile("park-data-corrupted.txt");
+        ParkManager recovered = ParkStorage.load("park-data-corrupted.txt");
         if (recovered != null) {
-            Output.log("RESTORE | the recovered park holds "
-                    + recovered.getAttractionCount() + " attraction(s) and "
-                    + recovered.getSeatCountFor("R401") + " seat(s) at R401");
+            Output.log("RESTORE | the recovered park holds " + recovered.getAttractionCount()
+                    + " attraction(s) and " + recovered.getSeatCountFor("R401") + " seat(s) at R401");
         }
     }
 
     private static void writeCorruptedFile(String fileName) {
-        Path path = Paths.get(fileName);
-        List<String> lines = List.of(
-                "STAFF|107|Ms Mia Stone|33|Ride Operator",
-                "ATTRACTION|Ride|R401|Rolling Hills|2|1|107",
-                "QUEUE|R401|3001",
-                "QUEUE|R401",
-                "HISTORY|R401|3001",
-                "VISITOR|3002|Nina Fox|thirty|Day Pass",
-                "UNKNOWN|4|5|6",
-                "HISTORY|R401|3001",
-                "VISITOR|3001|Nina Fox|23|Day Pass");
+        List<String> lines = List.of("STAFF|107|Ms Mia Stone|33|Ride Operator", "ATTRACTION|Ride|R401|Rolling Hills|2|1|107","QUEUE|R401|3001","QUEUE|R401", "HISTORY|R401|3001","VISITOR|3002|Nina Fox|thirty|Day Pass","UNKNOWN|4|5|6", "HISTORY|R401|3001","VISITOR|3001|Nina Fox|23|Day Pass");
         try {
-            Files.write(path, lines, StandardCharsets.UTF_8);
+            Files.write(Paths.get(fileName), lines, StandardCharsets.UTF_8);
             Output.log("RESTORE | a deliberately corrupted file was written to " + fileName);
         } catch (IOException failure) {
-            Output.log("RESTORE | the corrupted test file could not be written: "
-                    + failure.getMessage());
+            Output.log("RESTORE | the corrupted test file could not be written: " + failure.getMessage());
         }
     }
 
+    /** Prints one comparison line per attraction, so a lost value cannot pass unnoticed. */
     private static void compareParks(ParkManager original, ParkManager restored) {
         if (original.getAttractionCount() != restored.getAttractionCount()) {
             Output.log("RESTORE | attraction count differs: " + original.getAttractionCount()
                     + " saved, " + restored.getAttractionCount() + " restored");
         }
         for (Attraction saved : original.getAllAttractions()) {
-            Attraction loaded = restored.findAttraction(saved.getAttractionId());
+            String id = saved.getAttractionId();
+            Attraction loaded = restored.findAttraction(id);
             if (loaded == null) {
-                Output.log("RESTORE | mismatch, " + saved.getAttractionId() + " was not restored");
+                Output.log("RESTORE | mismatch, " + id + " was not restored");
                 continue;
             }
-            boolean operatorMatches = saved.getOperator() == null
-                    ? loaded.getOperator() == null
-                    : loaded.getOperator() != null
-                            && saved.getOperator().getId().equals(loaded.getOperator().getId());
-            boolean queueMatches = saved.getWaitingCount() == loaded.getWaitingCount();
-            boolean historyMatches = saved.getVisitHistorySize() == loaded.getVisitHistorySize();
-            boolean cyclesMatch = saved.getCyclesCompleted() == loaded.getCyclesCompleted();
-            Output.log("RESTORE | " + saved.getAttractionId() + " comparison -> operator "
-                    + (operatorMatches ? "match" : "MISMATCH") + ", waiting "
-                    + (queueMatches ? "match" : "MISMATCH") + ", history "
-                    + (historyMatches ? "match" : "MISMATCH") + ", cycles "
-                    + (cyclesMatch ? "match" : "MISMATCH"));
-            Output.log("RESTORE | " + saved.getAttractionId() + " waiting line after restore: "
+            Output.log("RESTORE | " + id + " comparison -> operator "
+                    + same(saved.getOperator(), loaded.getOperator()) + ", waiting "
+                    + same(saved.getWaitingCount(), loaded.getWaitingCount()) + ", history "
+                    + same(saved.getVisitHistorySize(), loaded.getVisitHistorySize()) + ", cycles "
+                    + same(saved.getCyclesCompleted(), loaded.getCyclesCompleted()));
+            Output.log("RESTORE | " + id + " waiting line after restore: "
                     + labels(loaded.getWaitingLineSnapshot()));
-            Output.log("RESTORE | " + saved.getAttractionId() + " history after restore: "
+            Output.log("RESTORE | " + id + " history after restore: "
                     + labels(loaded.getVisitHistorySnapshot()));
         }
+    }
+
+    private static String same(Staff saved, Staff loaded) {
+        return same(saved == null ? null : saved.getId(), loaded == null ? null : loaded.getId());
+    }
+
+    private static String same(Object saved, Object loaded) {
+        return Objects.equals(saved, loaded) ? "match" : "MISMATCH";
     }
 
     // PART 8 - Running the park
 
     public static void demonstrateConcurrentRunning() {
         Output.banner("PART 8 - RUNNING THE PARK CONCURRENTLY");
-
         Staff rideOperator = new Staff("108", "Ms Nia Patel", 31, "Ride Operator");
         Staff showHost = new Staff("109", "Mr Otto Reyes", 40, "Show Host");
-
         Ride coaster = new Ride("R501", "Comet Coaster", 3);
         Show parade = new Show("W501", "Night Parade", 4);
         Ride carousel = new Ride("R502", "Carousel", 2);
         coaster.assignOperator(rideOperator);
         parade.assignOperator(showHost);
         carousel.assignOperator(rideOperator);
-
-        int[] identifiers = {4001, 4002, 4003, 4004, 4005, 4006, 4007, 4008, 4009,
-            4010, 4011, 4012, 4013, 4014, 4015, 4016, 4017, 4018, 4019, 4020};
-        String[] names = {"Ana Bell", "Bo Chen", "Cid Diaz", "Dee Evans", "Eli Frost",
-            "Fay Gray", "Gus Hall", "Hana Ito", "Ian Jones", "Joy Kim", "Ken Lowe",
-            "Lia Moss", "Max Nunez", "Ned Owens", "Ola Price", "Pia Quinn", "Ray Ross",
-            "Sam Tray", "Tia Ueda", "Uma Vale"};
-
+        String[] names = {"Ana Bell", "Bo Chen", "Cid Diaz", "Dee Evans", "Eli Frost", "Fay Gray", "Gus Hall", "Hana Ito", "Ian Jones", "Joy Kim", "Ken Lowe", "Lia Moss", "Max Nunez", "Ned Owens", "Ola Price", "Pia Quinn", "Ray Ross", "Sam Tray", "Tia Ueda", "Uma Vale"};
         for (int index = 0; index < 10; index++) {
-            coaster.addVisitorToLine(new Visitor(String.valueOf(identifiers[index]),
-                    names[index], 18 + index));
-            parade.addVisitorToLine(new Visitor(String.valueOf(identifiers[index + 5]),
-                    names[index + 5], 20 + index));
+            coaster.addVisitorToLine(guest(index, names, 18 + index));
+            parade.addVisitorToLine(guest(index + 5, names, 20 + index));
         }
         for (int index = 15; index < 20; index++) {
-            carousel.addVisitorToLine(new Visitor(String.valueOf(identifiers[index]),
-                    names[index], 22 + index));
+            carousel.addVisitorToLine(guest(index, names, 22 + index));
         }
 
         VisitorCounter counter = new VisitorCounter();
         List<Attraction> attractionsToRun = List.of(coaster, parade, carousel);
-        List<AttractionRunner> jobs = new ArrayList<>();
-        for (Attraction attraction : attractionsToRun) {
-            jobs.add(new AttractionRunner(attraction, 4, counter));
-        }
-
-        ExecutorService pool = Executors.newFixedThreadPool(attractionsToRun.size());
         List<Future<?>> futures = new ArrayList<>();
+        ExecutorService pool = Executors.newFixedThreadPool(attractionsToRun.size());
         try {
-            for (AttractionRunner job : jobs) {
-                futures.add(pool.submit(job));
+            for (Attraction attraction : attractionsToRun) {
+                futures.add(pool.submit(new AttractionRunner(attraction, 4, counter)));
             }
         } finally {
             pool.shutdown();
@@ -2409,7 +2237,6 @@ public class AssignmentTwo {
             Output.log("MAIN | the wait for the workers was interrupted");
             finished = false;
         }
-
         if (!finished) {
             Output.log("MAIN | the workers did not finish in time, cancelling them");
             pool.shutdownNow();
@@ -2440,17 +2267,13 @@ public class AssignmentTwo {
         Output.result("cycles completed by Carousel", carousel.getCyclesCompleted());
     }
 
+    /** Builds visitor 4001 + index, so the twenty demonstration visitors stay one line each. */
+    private static Visitor guest(int index, String[] names, int age) {
+        return new Visitor(String.valueOf(4001 + index), names[index], age);
+    }
+
     private static String labels(List<Visitor> visitors) {
-        if (visitors.isEmpty()) {
-            return "(nobody)";
-        }
-        StringBuilder builder = new StringBuilder("[");
-        for (int index = 0; index < visitors.size(); index++) {
-            if (index > 0) {
-                builder.append(", ");
-            }
-            builder.append(visitors.get(index).getLabel());
-        }
-        return builder.append("]").toString();
+        return visitors.isEmpty() ? "(nobody)" : visitors.stream().map(Visitor::getLabel)
+                        .collect(Collectors.joining(", ", "[", "]"));
     }
 }

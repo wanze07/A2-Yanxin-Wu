@@ -9,7 +9,6 @@ public class Ride extends Attraction implements Inspectable {
     private String currentInspector;
     private String lastInspectionResult = "no inspection recorded";
     private String lastInspector = "nobody";
-
     public Ride(String attractionId, String name) {
         this(attractionId, name, DEFAULT_SEATS_PER_CYCLE);
     }
@@ -18,13 +17,11 @@ public class Ride extends Attraction implements Inspectable {
         super(attractionId, name, visitorsPerCycle);
     }
 
-    @Override
-    public String getKind() {
+    @Override public String getKind() {
         return "Ride";
     }
 
-    @Override
-    public synchronized int runCycle() {
+    @Override public synchronized int runCycle() {
         Output.log("RUN | " + getAttractionId() + " | ride prepares to dispatch");
         if (!hasOperator()) {
             Output.log("RUN | " + getAttractionId() + " | refused: no operator is assigned");
@@ -47,18 +44,15 @@ public class Ride extends Attraction implements Inspectable {
         return served;
     }
 
-    @Override
-    public String getInspectableId() {
+    @Override public String getInspectableId() {
         return getAttractionId();
     }
 
-    @Override
-    public String getInspectableName() {
+    @Override public String getInspectableName() {
         return getName();
     }
 
-    @Override
-    public synchronized void closeForInspection(String inspectorName) {
+    @Override public synchronized void closeForInspection(String inspectorName) {
         if (inspectorName == null || inspectorName.isBlank()) {
             throw new IllegalArgumentException("An inspector name is required.");
         }
@@ -69,12 +63,10 @@ public class Ride extends Attraction implements Inspectable {
         }
         closedForInspection = true;
         currentInspector = inspectorName.trim();
-        Output.log("INSPECT | " + getAttractionId() + " | ride closed for inspection by "
-                + currentInspector);
+        Output.log("INSPECT | " + getAttractionId() + " | ride closed for inspection by " + currentInspector);
     }
 
-    @Override
-    public synchronized void recordInspectionResult(String inspectorName, String result) {
+    @Override public synchronized void recordInspectionResult(String inspectorName, String result) {
         if (!closedForInspection) {
             throw new IllegalStateException(
                     "An inspection result can only be recorded while the ride is closed for inspection.");
@@ -87,8 +79,7 @@ public class Ride extends Attraction implements Inspectable {
         Output.log("INSPECT | " + getAttractionId() + " | result recorded: " + lastInspectionResult);
     }
 
-    @Override
-    public synchronized void reopenAfterInspection() {
+    @Override public synchronized void reopenAfterInspection() {
         if (!closedForInspection) {
             Output.log("INSPECT | " + getAttractionId() + " | the ride is already open");
             return;
@@ -98,13 +89,11 @@ public class Ride extends Attraction implements Inspectable {
         Output.log("INSPECT | " + getAttractionId() + " | ride reopened after inspection");
     }
 
-    @Override
-    public synchronized boolean isClosed() {
+    @Override public synchronized boolean isClosed() {
         return closedForInspection;
     }
 
-    @Override
-    public synchronized String getInspectionStatus() {
+    @Override public synchronized String getInspectionStatus() {
         if (closedForInspection) {
             return "CLOSED for inspection by " + currentInspector;
         }

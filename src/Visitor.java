@@ -10,7 +10,6 @@ public class Visitor extends Person implements Comparable<Visitor> {
     private static final int MIN_TICKET_LENGTH = 2;
     private static final int MAX_TICKET_LENGTH = 30;
     private final String ticketType;
-
     public Visitor(String id, String name, int age, String ticketType) {
         super(id, name, age);
         this.ticketType = validateTicketType(ticketType);
@@ -26,8 +25,7 @@ public class Visitor extends Person implements Comparable<Visitor> {
         }
         String trimmed = ticketType.trim();
         if (trimmed.length() < MIN_TICKET_LENGTH || trimmed.length() > MAX_TICKET_LENGTH) {
-            throw new IllegalArgumentException(
-                    "A ticket type must be between " + MIN_TICKET_LENGTH + " and "
+            throw new IllegalArgumentException("A ticket type must be between " + MIN_TICKET_LENGTH + " and "
                             + MAX_TICKET_LENGTH + " characters, got: " + trimmed);
         }
         return trimmed;
@@ -37,8 +35,7 @@ public class Visitor extends Person implements Comparable<Visitor> {
         return ticketType;
     }
 
-    @Override
-    public int compareTo(Visitor other) {
+    @Override public int compareTo(Visitor other) {
         if (other == null) {
             throw new IllegalArgumentException("Cannot compare a visitor with null.");
         }
@@ -49,8 +46,7 @@ public class Visitor extends Person implements Comparable<Visitor> {
         return getName().compareToIgnoreCase(other.getName());
     }
 
-    @Override
-    public boolean equals(Object other) {
+    @Override public boolean equals(Object other) {
         if (this == other) {
             return true;
         }
@@ -61,13 +57,11 @@ public class Visitor extends Person implements Comparable<Visitor> {
         return getId().equals(that.getId());
     }
 
-    @Override
-    public int hashCode() {
+    @Override public int hashCode() {
         return Objects.hash(getId());
     }
 
-    @Override
-    public String toString() {
+    @Override public String toString() {
         return "Visitor { " + describeCore() + " | ticket " + ticketType + " }";
     }
 }

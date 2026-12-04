@@ -5,7 +5,6 @@
 public class Show extends Attraction {
 
     public static final int DEFAULT_SEATS_PER_CYCLE = 6;
-
     public Show(String attractionId, String name) {
         this(attractionId, name, DEFAULT_SEATS_PER_CYCLE);
     }
@@ -14,13 +13,11 @@ public class Show extends Attraction {
         super(attractionId, name, visitorsPerCycle);
     }
 
-    @Override
-    public String getKind() {
+    @Override public String getKind() {
         return "Show";
     }
 
-    @Override
-    public synchronized int runCycle() {
+    @Override public synchronized int runCycle() {
         Output.log("RUN | " + getAttractionId() + " | show prepares a performance");
         if (!hasOperator()) {
             Output.log("RUN | " + getAttractionId() + " | refused: no operator is assigned");

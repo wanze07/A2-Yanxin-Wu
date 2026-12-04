@@ -22,7 +22,6 @@ public abstract class Attraction {
     private Staff operator;
     private int cyclesCompleted;
     private int lastCycleServed;
-
     protected Attraction(String attractionId, String name, int visitorsPerCycle) {
         this.attractionId = validateId(attractionId);
         this.name = validateName(name);
@@ -68,7 +67,6 @@ public abstract class Attraction {
 
     public abstract String getKind();
     public abstract int runCycle();
-
     public String getAttractionId() {
         return attractionId;
     }
@@ -118,8 +116,7 @@ public abstract class Attraction {
             Output.log("OPERATOR | " + attractionId + " | " + operator.getLabel()
                     + " is replaced by " + staff.getLabel());
         } else {
-            Output.log("OPERATOR | " + attractionId + " | " + staff.getLabel()
-                    + " is now running " + name);
+            Output.log("OPERATOR | " + attractionId + " | " + staff.getLabel() + " is now running " + name);
         }
         operator = staff;
         return true;
@@ -188,27 +185,23 @@ public abstract class Attraction {
     }
 
     public synchronized void displayVisitHistory() {
-        showHistory("visit history, in service order (" + Output.visitors(visitHistory.size()) + ")",
-                visitHistory, Visitor::toString);
+        showHistory("visit history, in service order (" + Output.visitors(visitHistory.size()) + ")", visitHistory, Visitor::toString);
     }
 
     public synchronized void displayVisitHistoryByAge() {
         List<Visitor> ordered = new ArrayList<>(visitHistory);
         ordered.sort(null);
-        showHistory("visit history, ordered by age (youngest first)", ordered,
-                visitor -> "age " + visitor.getAge() + " - " + visitor);
+        showHistory("visit history, ordered by age (youngest first)", ordered, visitor -> "age " + visitor.getAge() + " - " + visitor);
     }
 
     public synchronized void displayVisitHistoryByNameThenId() {
         List<Visitor> ordered = new ArrayList<>(visitHistory);
         ordered.sort(Comparator.comparing(Visitor::getName).thenComparing(Visitor::getId));
-        showHistory("visit history, ordered by name then by visitor id (age not used)", ordered,
-                visitor -> visitor.getName() + " [id " + visitor.getId() + "]");
+        showHistory("visit history, ordered by name then by visitor id (age not used)", ordered, visitor -> visitor.getName() + " [id " + visitor.getId() + "]");
     }
 
     /** Prints one numbered listing, so the three orders share a single loop. */
-    private void showHistory(String title, List<Visitor> ordered,
-            java.util.function.Function<Visitor, String> line) {
+    private void showHistory(String title, List<Visitor> ordered, java.util.function.Function<Visitor, String> line) {
         Output.log("HISTORY | " + attractionId + " | " + title + ":");
         if (ordered.isEmpty()) {
             System.out.println("    (nobody has been served yet)");
@@ -253,8 +246,7 @@ public abstract class Attraction {
         return new ArrayList<>(visitHistory);
     }
 
-    @Override
-    public String toString() {
+    @Override public String toString() {
         String operatorText = operator == null ? "unstaffed" : operator.getLabel();
         return getKind() + " { id " + attractionId + " | " + name + " | operator " + operatorText
                 + " | " + visitorsPerCycle + " per cycle | " + getCyclesCompleted() + " cycle(s) run"

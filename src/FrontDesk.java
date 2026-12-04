@@ -33,7 +33,6 @@ public class FrontDesk {
     /** Choices that change the park, so the automatic save only runs when there is news. */
     private static final Set<String> TYPING_CHOICES = Set.of(
             "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12");
-
     private boolean running = true;
 
     /** Ends the running command when the input is over, so no method has to test for it. */
@@ -343,20 +342,17 @@ public class FrontDesk {
     // ----------------------------------- files -----------------------------------
 
     private void savePark() {
-        String fileName = ask("  file name [" + ParkStorage.DEFAULT_FILE_NAME + "]: ",
-                ParkStorage.DEFAULT_FILE_NAME);
+        String fileName = ask("  file name [" + ParkStorage.DEFAULT_FILE_NAME + "]: ", ParkStorage.DEFAULT_FILE_NAME);
         ParkManager snapshot = parkToSave();
         if (ParkStorage.save(snapshot, fileName)) {
-            System.out.println("  saved " + snapshot.getAttractionCount()
-                    + " attraction(s) to " + fileName);
+            System.out.println("  saved " + snapshot.getAttractionCount() + " attraction(s) to " + fileName);
         } else {
             System.out.println("  " + fileName + " could not be written.");
         }
     }
 
     private void loadPark() {
-        String fileName = ask("  file name [" + ParkStorage.DEFAULT_FILE_NAME + "]: ",
-                ParkStorage.DEFAULT_FILE_NAME);
+        String fileName = ask("  file name [" + ParkStorage.DEFAULT_FILE_NAME + "]: ", ParkStorage.DEFAULT_FILE_NAME);
         ParkManager restored = ParkStorage.load(fileName);
         if (restored == null) {
             System.out.println("  nothing was loaded, the typed park is unchanged.");
@@ -377,8 +373,7 @@ public class FrontDesk {
         for (Visitor visitor : park.getAllVisitors()) {
             visitors.put(visitor.getId(), visitor);
         }
-        System.out.println("  loaded " + park.getAttractionCount()
-                + " attraction(s) from " + fileName);
+        System.out.println("  loaded " + park.getAttractionCount() + " attraction(s) from " + fileName);
     }
 
     // ------------------------- picking something already typed -------------------------
@@ -414,15 +409,13 @@ public class FrontDesk {
     }
 
     private Visitor addVisitorNamed(String id) {
-        Visitor visitor = new Visitor(id, ask("  name: "), askInt("  age", 25),
-                ask("  ticket type [Day Pass]: ", Visitor.DEFAULT_TICKET_TYPE));
+        Visitor visitor = new Visitor(id, ask("  name: "), askInt("  age", 25), ask("  ticket type [Day Pass]: ", Visitor.DEFAULT_TICKET_TYPE));
         visitors.put(visitor.getId(), visitor);
         return visitor;
     }
 
     private Staff addStaffNamed(String id) {
-        Staff member = new Staff(id, ask("  name: "), askInt("  age", 30),
-                ask("  role [" + Staff.DEFAULT_ROLE + "]: ", Staff.DEFAULT_ROLE));
+        Staff member = new Staff(id, ask("  name: "), askInt("  age", 30), ask("  role [" + Staff.DEFAULT_ROLE + "]: ", Staff.DEFAULT_ROLE));
         staffMembers.put(member.getId(), member);
         return member;
     }

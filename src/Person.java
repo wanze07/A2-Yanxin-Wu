@@ -11,7 +11,6 @@ public abstract class Person {
     private final String id;
     private final String name;
     private final int age;
-
     protected Person(String id, String name, int age) {
         this.id = validateId(id);
         this.name = validateName(name);
@@ -70,6 +69,5 @@ public abstract class Person {
         return "id " + id + " | " + name + " | age " + age;
     }
 
-    @Override
-    public abstract String toString();
+    @Override public abstract String toString();
 }

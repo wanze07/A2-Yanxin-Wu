@@ -25,7 +25,6 @@ public final class ParkStorage {
     private static final String TYPE_ATTRACTION = "ATTRACTION";
     private static final String TYPE_QUEUE = "QUEUE";
     private static final String TYPE_HISTORY = "HISTORY";
-
     private ParkStorage() {
         // no instances required
     }
@@ -61,22 +60,16 @@ public final class ParkStorage {
         Path path = Paths.get(fileName);
         try (BufferedWriter writer = Files.newBufferedWriter(path, StandardCharsets.UTF_8)) {
             for (Staff staff : staffById.values()) {
-                writer.write(join(TYPE_STAFF, staff.getId(), staff.getName(),
-                        String.valueOf(staff.getAge()), staff.getRole()));
+                writer.write(join(TYPE_STAFF, staff.getId(), staff.getName(), String.valueOf(staff.getAge()), staff.getRole()));
                 writer.newLine();
             }
             for (Visitor visitor : visitorById.values()) {
-                writer.write(join(TYPE_VISITOR, visitor.getId(), visitor.getName(),
-                        String.valueOf(visitor.getAge()), visitor.getTicketType()));
+                writer.write(join(TYPE_VISITOR, visitor.getId(), visitor.getName(), String.valueOf(visitor.getAge()), visitor.getTicketType()));
                 writer.newLine();
             }
             for (Attraction attraction : park.getAllAttractions()) {
-                String operatorId = attraction.getOperator() == null
-                        ? "" : attraction.getOperator().getId();
-                writer.write(join(TYPE_ATTRACTION, attraction.getKind(),
-                        attraction.getAttractionId(), attraction.getName(),
-                        String.valueOf(attraction.getVisitorsPerCycle()),
-                        String.valueOf(attraction.getCyclesCompleted()), operatorId));
+                String operatorId = attraction.getOperator() == null ? "" : attraction.getOperator().getId();
+                writer.write(join(TYPE_ATTRACTION, attraction.getKind(), attraction.getAttractionId(), attraction.getName(), String.valueOf(attraction.getVisitorsPerCycle()), String.valueOf(attraction.getCyclesCompleted()), operatorId));
                 writer.newLine();
             }
             for (Attraction attraction : park.getAllAttractions()) {
@@ -122,7 +115,6 @@ public final class ParkStorage {
         List<String[]> historyReferences = new ArrayList<>();
         int lineNumber = 0;
         int skippedLines = 0;
-
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) {
             String line;
             while ((line = reader.readLine()) != null) {
@@ -131,8 +123,7 @@ public final class ParkStorage {
                     continue;
                 }
                 try {
-                    readLine(line, staffById, visitorById, attractionsById,
-                            queueReferences, historyReferences);
+                    readLine(line, staffById, visitorById, attractionsById, queueReferences, historyReferences);
                 } catch (RuntimeException malformed) {
                     skippedLines++;
                     Output.log("RESTORE | line " + lineNumber + " skipped: " + malformed.getMessage());
@@ -150,10 +141,8 @@ public final class ParkStorage {
                 Output.log("RESTORE | duplicate attraction id " + attraction.getAttractionId() + " skipped");
             }
         }
-        skippedLines += attachReferences(queueReferences, "waiting line",
-                attractionsById, visitorById);
-        skippedLines += attachReferences(historyReferences, "history",
-                attractionsById, visitorById);
+        skippedLines += attachReferences(queueReferences, "waiting line", attractionsById, visitorById);
+        skippedLines += attachReferences(historyReferences, "history", attractionsById, visitorById);
         for (Staff staff : staffById.values()) {
             park.registerStaff(staff);
         }
@@ -168,25 +157,18 @@ public final class ParkStorage {
         return park;
     }
 
-    private static void readLine(String line,
-                                 Map<String, Staff> staffById,
-                                 Map<String, Visitor> visitorById,
-                                 Map<String, Attraction> attractionsById,
-                                 List<String[]> queueReferences,
-                                 List<String[]> historyReferences) {
+    private static void readLine(String line, Map<String, Staff> staffById, Map<String, Visitor> visitorById, Map<String, Attraction> attractionsById, List<String[]> queueReferences, List<String[]> historyReferences) {
         String[] values = line.split(Pattern.quote(SEPARATOR), -1);
         String type = values[0].trim().toUpperCase();
         switch (type) {
             case TYPE_STAFF -> {
                 requireValues(values, 5, TYPE_STAFF);
-                Staff staff = new Staff(values[1], values[2],
-                        Integer.parseInt(values[3].trim()), values[4]);
+                Staff staff = new Staff(values[1], values[2], Integer.parseInt(values[3].trim()), values[4]);
                 staffById.put(staff.getId(), staff);
             }
             case TYPE_VISITOR -> {
                 requireValues(values, 5, TYPE_VISITOR);
-                Visitor visitor = new Visitor(values[1], values[2],
-                        Integer.parseInt(values[3].trim()), values[4]);
+                Visitor visitor = new Visitor(values[1], values[2], Integer.parseInt(values[3].trim()), values[4]);
                 visitorById.put(visitor.getId(), visitor);
             }
             case TYPE_ATTRACTION -> {
@@ -240,10 +222,7 @@ public final class ParkStorage {
         }
     }
 
-    private static int attachReferences(List<String[]> references,
-                                        String description,
-                                        Map<String, Attraction> attractionsById,
-                                        Map<String, Visitor> visitorById) {
+    private static int attachReferences(List<String[]> references, String description, Map<String, Attraction> attractionsById, Map<String, Visitor> visitorById) {
         int problems = 0;
         for (String[] reference : references) {
             Attraction attraction = attractionsById.get(reference[0]);

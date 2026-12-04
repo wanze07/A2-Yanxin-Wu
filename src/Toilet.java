@@ -12,7 +12,6 @@ public class Toilet implements Inspectable {
     private String currentInspector;
     private String lastInspectionResult = "no inspection recorded";
     private String lastInspector = "nobody";
-
     public Toilet(String facilityId, String name) {
         this.facilityId = validateText(facilityId, MAX_ID_LENGTH, "facility id");
         this.name = validateText(name, MAX_NAME_LENGTH, "facility name");
@@ -30,24 +29,20 @@ public class Toilet implements Inspectable {
         return trimmed;
     }
 
-    @Override
-    public String getInspectableId() {
+    @Override public String getInspectableId() {
         return facilityId;
     }
 
-    @Override
-    public String getInspectableName() {
+    @Override public String getInspectableName() {
         return name;
     }
 
-    @Override
-    public synchronized void closeForInspection(String inspectorName) {
+    @Override public synchronized void closeForInspection(String inspectorName) {
         if (inspectorName == null || inspectorName.isBlank()) {
             throw new IllegalArgumentException("An inspector name is required.");
         }
         if (closedForInspection) {
-            Output.log("INSPECT | " + facilityId + " | already closed for inspection by "
-                    + currentInspector);
+            Output.log("INSPECT | " + facilityId + " | already closed for inspection by " + currentInspector);
             return;
         }
         closedForInspection = true;
@@ -55,8 +50,7 @@ public class Toilet implements Inspectable {
         Output.log("INSPECT | " + facilityId + " | toilet closed for inspection by " + currentInspector);
     }
 
-    @Override
-    public synchronized void recordInspectionResult(String inspectorName, String result) {
+    @Override public synchronized void recordInspectionResult(String inspectorName, String result) {
         if (!closedForInspection) {
             throw new IllegalStateException(
                     "An inspection result can only be recorded while the toilet is closed for inspection.");
@@ -69,8 +63,7 @@ public class Toilet implements Inspectable {
         Output.log("INSPECT | " + facilityId + " | result recorded: " + lastInspectionResult);
     }
 
-    @Override
-    public synchronized void reopenAfterInspection() {
+    @Override public synchronized void reopenAfterInspection() {
         if (!closedForInspection) {
             Output.log("INSPECT | " + facilityId + " | the toilet is already open");
             return;
@@ -80,21 +73,18 @@ public class Toilet implements Inspectable {
         Output.log("INSPECT | " + facilityId + " | toilet reopened after inspection");
     }
 
-    @Override
-    public synchronized boolean isClosed() {
+    @Override public synchronized boolean isClosed() {
         return closedForInspection;
     }
 
-    @Override
-    public synchronized String getInspectionStatus() {
+    @Override public synchronized String getInspectionStatus() {
         if (closedForInspection) {
             return "CLOSED for inspection by " + currentInspector;
         }
         return "OPEN | last inspection: " + lastInspectionResult + " (by " + lastInspector + ")";
     }
 
-    @Override
-    public String toString() {
+    @Override public String toString() {
         return "Toilet { id " + facilityId + " | " + name + " | " + getInspectionStatus() + " }";
     }
 }

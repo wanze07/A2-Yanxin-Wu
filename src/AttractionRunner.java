@@ -7,7 +7,6 @@ public class AttractionRunner implements Runnable {
     private final Attraction attraction;
     private final int cyclesToRun;
     private final VisitorCounter counter;
-
     public AttractionRunner(Attraction attraction, int cyclesToRun, VisitorCounter counter) {
         if (attraction == null) {
             throw new IllegalArgumentException("An attraction is required to run.");
@@ -23,8 +22,7 @@ public class AttractionRunner implements Runnable {
         this.counter = counter;
     }
 
-    @Override
-    public void run() {
+    @Override public void run() {
         String worker = Thread.currentThread().getName();
         Output.log("WORKER | " + worker + " starts " + cyclesToRun + " cycle(s) for "
                 + attraction.getAttractionId());

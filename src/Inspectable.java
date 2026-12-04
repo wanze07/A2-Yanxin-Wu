@@ -5,16 +5,10 @@
 public interface Inspectable {
 
     String getInspectableId();
-
     String getInspectableName();
-
     void closeForInspection(String inspectorName);
-
     void recordInspectionResult(String inspectorName, String result);
-
     void reopenAfterInspection();
-
     boolean isClosed();
-
     String getInspectionStatus();
 }
