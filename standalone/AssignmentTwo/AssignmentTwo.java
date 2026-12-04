@@ -42,40 +42,20 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 
-/**
- * Small helper that puts every console message in a consistent shape.
- *
- * <p>The program has no user interface, so the console output is the only window into
- * the running system. Prefixing each line with the name of the thread that produced it
- * makes the concurrent section (Part 8) readable: lines coming from different worker
- * threads can be told apart at a glance.</p>
- *
+/** Small helper that puts every console message in a consistent shape.
  * @author Yanxin Wu
  * @version 1.0
  */
 final class Output {
 
-    /**
-     * Utility class: it only holds static helpers and must never be instantiated.
-     */
     private Output() {
         // no instances required
     }
 
-    /**
-     * Prints one log line, tagged with the thread that produced it.
-     *
-     * @param message the message to print
-     */
     public static void log(String message) {
         System.out.println("[" + Thread.currentThread().getName() + "] " + message);
     }
 
-    /**
-     * Prints a section title so the eight demonstration parts can be followed easily.
-     *
-     * @param title the title of the section
-     */
     public static void banner(String title) {
         System.out.println();
         System.out.println("==================================================================");
@@ -83,83 +63,35 @@ final class Output {
         System.out.println("==================================================================");
     }
 
-    /**
-     * Prints a labelled summary value.
-     *
-     * @param label the short label printed before the value
-     * @param value the value to print
-     */
     public static void result(String label, Object value) {
         System.out.println("    " + label + ": " + value);
     }
 
-    /**
-     * Formats a visitor count so log messages read naturally.
-     *
-     * @param count the count to format
-     * @return the count followed by the word "visitor" or "visitors"
-     */
     public static String visitors(int count) {
         return count + (count == 1 ? " visitor" : " visitors");
     }
 }
 
-/**
- * The shared identity of every person the park keeps a record of: staff and visitors.
- *
- * <p>Both kinds of person must be identifiable by a numeric id, must have a name and
- * an age, so that shared state is written once here and inherited by both subclasses.
- * The fields are private and only ever set in the constructor, after each value has
- * been validated, so an object can never be built in an invalid state. Callers can
- * read every attribute through a getter, but there is no setter to corrupt it.</p>
- *
+/** The shared identity of every person the park keeps a record of: staff and visitors.
  * @author Yanxin Wu
  * @version 1.0
  */
 abstract class Person {
 
-    /** The shortest age a person in the park may be. */
     private static final int MIN_AGE = 1;
-
-    /** The oldest age a person in the park may be. */
     private static final int MAX_AGE = 120;
-
-    /** The shortest acceptable name, in characters. */
     private static final int MIN_NAME_LENGTH = 2;
-
-    /** The longest acceptable name, in characters. */
     private static final int MAX_NAME_LENGTH = 60;
-
-    /** The identifier of this person, digits only. */
     private final String id;
-
-    /** The full name of this person. */
     private final String name;
-
-    /** The age of this person, in whole years. */
     private final int age;
 
-    /**
-     * Builds a person after validating every value supplied by the caller.
-     *
-     * @param id   the identifier, digits only
-     * @param name the full name
-     * @param age  the age in whole years
-     * @throws IllegalArgumentException if any value is missing or out of range
-     */
     protected Person(String id, String name, int age) {
         this.id = validateId(id);
         this.name = validateName(name);
         this.age = validateAge(age);
     }
 
-    /**
-     * Checks that an identifier is present and made of digits only, as the brief requires.
-     *
-     * @param id the identifier supplied by the caller
-     * @return the trimmed identifier
-     * @throws IllegalArgumentException if the identifier is blank or contains non-digits
-     */
     private static String validateId(String id) {
         if (id == null || id.isBlank()) {
             throw new IllegalArgumentException("An id is required and cannot be blank.");
@@ -171,13 +103,6 @@ abstract class Person {
         return trimmed;
     }
 
-    /**
-     * Checks that a name is present and of a sensible length.
-     *
-     * @param name the name supplied by the caller
-     * @return the trimmed name
-     * @throws IllegalArgumentException if the name is blank or the wrong length
-     */
     private static String validateName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("A name is required and cannot be blank.");
@@ -191,13 +116,6 @@ abstract class Person {
         return trimmed;
     }
 
-    /**
-     * Checks that an age is within the range the park accepts.
-     *
-     * @param age the age supplied by the caller
-     * @return the validated age
-     * @throws IllegalArgumentException if the age is outside the accepted range
-     */
     private static int validateAge(int age) {
         if (age < MIN_AGE || age > MAX_AGE) {
             throw new IllegalArgumentException(
@@ -206,127 +124,51 @@ abstract class Person {
         return age;
     }
 
-    /**
-     * Reports the identifier of this person.
-     *
-     * @return the identifier, digits only
-     */
     public final String getId() {
         return id;
     }
 
-    /**
-     * Reports the full name of this person.
-     *
-     * @return the name
-     */
     public final String getName() {
         return name;
     }
 
-    /**
-     * Reports the age of this person.
-     *
-     * @return the age in whole years
-     */
     public final int getAge() {
         return age;
     }
 
-    /**
-     * Builds a short label that identifies a person inside a log message.
-     *
-     * @return the name followed by the identifier in brackets
-     */
     public final String getLabel() {
         return name + " [" + id + "]";
     }
 
-    /**
-     * Builds the part of a description that every person shares.
-     *
-     * @return the id, name and age formatted as one readable fragment
-     */
     protected final String describeCore() {
         return "id " + id + " | " + name + " | age " + age;
     }
 
-    /**
-     * Reports the details of this person in a readable form.
-     *
-     * <p>Each subclass decides which role-specific details to add to the shared ones,
-     * so {@code System.out.println(person)} always shows everything that matters.</p>
-     *
-     * @return a readable description of this person
-     */
     @Override
     public abstract String toString();
 }
 
 
-/**
- * A visitor who comes to the park to enjoy its attractions.
- *
- * <p>A visitor is a {@link Person} who also holds a ticket type. Two visitors are
- * considered the same person when their identifiers match, which is expressed through
- * {@link #equals(Object)} and {@link #hashCode()} so that collections which enforce
- * uniqueness (for example {@code HashSet} in Part 6) never count the same person twice.
- * Visitors are ordered by age through {@link Comparable}, so they can be sorted
- * directly with {@code Collections.sort()}.</p>
- *
+/** A visitor who comes to the park to enjoy its attractions.
  * @author Yanxin Wu
  * @version 1.0
  */
 class Visitor extends Person implements Comparable<Visitor> {
 
-    /** The ticket type used when the caller does not supply one. */
     public static final String DEFAULT_TICKET_TYPE = "Day Pass";
-
-    /** The shortest acceptable ticket type, in characters. */
     private static final int MIN_TICKET_LENGTH = 2;
-
-    /** The longest acceptable ticket type, in characters. */
     private static final int MAX_TICKET_LENGTH = 30;
-
-    /** The kind of ticket this visitor holds. */
     private final String ticketType;
 
-    /**
-     * Builds a visitor with an explicit ticket type.
-     *
-     * @param id         the identifier, digits only
-     * @param name       the full name
-     * @param age        the age in whole years
-     * @param ticketType the kind of ticket the visitor holds
-     * @throws IllegalArgumentException if any value is missing or out of range
-     */
     public Visitor(String id, String name, int age, String ticketType) {
         super(id, name, age);
         this.ticketType = validateTicketType(ticketType);
     }
 
-    /**
-     * Builds a visitor who holds the standard day pass.
-     *
-     * <p>Most visitors buy a day pass, so a second constructor with a sensible default
-     * saves the caller from repeating that value on every object.</p>
-     *
-     * @param id   the identifier, digits only
-     * @param name the full name
-     * @param age  the age in whole years
-     * @throws IllegalArgumentException if any value is missing or out of range
-     */
     public Visitor(String id, String name, int age) {
         this(id, name, age, DEFAULT_TICKET_TYPE);
     }
 
-    /**
-     * Checks that a ticket type is present and of a sensible length.
-     *
-     * @param ticketType the ticket type supplied by the caller
-     * @return the trimmed ticket type
-     * @throws IllegalArgumentException if the ticket type is blank or the wrong length
-     */
     private static String validateTicketType(String ticketType) {
         if (ticketType == null || ticketType.isBlank()) {
             throw new IllegalArgumentException("A ticket type is required and cannot be blank.");
@@ -340,26 +182,10 @@ class Visitor extends Person implements Comparable<Visitor> {
         return trimmed;
     }
 
-    /**
-     * Reports the kind of ticket this visitor holds.
-     *
-     * @return the ticket type
-     */
     public String getTicketType() {
         return ticketType;
     }
 
-    /**
-     * Orders visitors by age, then by name for visitors of the same age.
-     *
-     * <p>The age comparison is the one the brief asks for; the name tie-break keeps the
-     * order stable and predictable when two visitors share an age.</p>
-     *
-     * @param other the visitor to compare against
-     * @return a negative number, zero or a positive number as this visitor is younger,
-     *         the same age, or older than the other visitor
-     * @throws IllegalArgumentException if the other visitor is null
-     */
     @Override
     public int compareTo(Visitor other) {
         if (other == null) {
@@ -372,15 +198,6 @@ class Visitor extends Person implements Comparable<Visitor> {
         return getName().compareToIgnoreCase(other.getName());
     }
 
-    /**
-     * Decides whether this visitor and the other object refer to the same person.
-     *
-     * <p>Identity is the identifier, not the object reference: a visitor loaded from a
-     * backup file is a different object but the same person as the one saved earlier.</p>
-     *
-     * @param other the object to compare against
-     * @return true when both objects describe the same visitor id
-     */
     @Override
     public boolean equals(Object other) {
         if (this == other) {
@@ -393,86 +210,37 @@ class Visitor extends Person implements Comparable<Visitor> {
         return getId().equals(that.getId());
     }
 
-    /**
-     * Produces a hash consistent with {@link #equals(Object)}, so hash-based
-     * collections group the same visitor together.
-     *
-     * @return a hash value derived from the visitor id
-     */
     @Override
     public int hashCode() {
         return Objects.hash(getId());
     }
 
-    /**
-     * Reports all details of this visitor in a readable form.
-     *
-     * @return the visitor id, name, age and ticket type
-     */
     @Override
     public String toString() {
         return "Visitor { " + describeCore() + " | ticket " + ticketType + " }";
     }
 }
 
-/**
- * A member of staff who operates an attraction and inspects anything that needs it.
- *
- * <p>Besides the shared person details, staff carry the role they play in the park.
- * The inspection methods are the reason the {@link Inspectable} contract exists:
- * one method works on a ride, a toilet, and anything added later without the staff
- * class knowing what those objects are.</p>
- *
+/** A member of staff who operates an attraction and inspects anything that needs it.
  * @author Yanxin Wu
  * @version 1.0
  */
 class Staff extends Person {
 
-    /** The role used when the caller does not supply one. */
     public static final String DEFAULT_ROLE = "Attraction Operator";
-
-    /** The shortest acceptable role, in characters. */
     private static final int MIN_ROLE_LENGTH = 2;
-
-    /** The longest acceptable role, in characters. */
     private static final int MAX_ROLE_LENGTH = 40;
-
-    /** The job this member of staff performs in the park. */
     private final String role;
 
-    /**
-     * Builds a member of staff with an explicit role.
-     *
-     * @param id   the identifier, digits only
-     * @param name the full name
-     * @param age  the age in whole years
-     * @param role the job this member of staff performs
-     * @throws IllegalArgumentException if any value is missing or out of range
-     */
     public Staff(String id, String name, int age, String role) {
         super(id, name, age);
         this.role = validateRole(role);
     }
 
-    /**
-     * Builds a member of staff with the standard operator role.
-     *
-     * @param id   the identifier, digits only
-     * @param name the full name
-     * @param age  the age in whole years
-     * @throws IllegalArgumentException if any value is missing or out of range
-     */
     public Staff(String id, String name, int age) {
         this(id, name, age, DEFAULT_ROLE);
     }
 
-    /**
-     * Checks that a role is present and of a sensible length.
-     *
-     * @param role the role supplied by the caller
-     * @return the trimmed role
-     * @throws IllegalArgumentException if the role is blank or the wrong length
-     */
     private static String validateRole(String role) {
         if (role == null || role.isBlank()) {
             throw new IllegalArgumentException("A role is required and cannot be blank.");
@@ -486,26 +254,10 @@ class Staff extends Person {
         return trimmed;
     }
 
-    /**
-     * Reports the job this member of staff performs.
-     *
-     * @return the role
-     */
     public String getRole() {
         return role;
     }
 
-    /**
-     * Carries out a complete inspection in one call: close the object, record the
-     * outcome, then reopen it.
-     *
-     * <p>This is the convenience method the brief describes as
-     * {@code staff.performInspection(somethingThatCanBeInspected)}. It works on any
-     * {@link Inspectable}, whatever the object is.</p>
-     *
-     * @param target the thing to inspect
-     * @param result a short description of the outcome
-     */
     public void performInspection(Inspectable target, String result) {
         if (target == null) {
             Output.log("INSPECT | " + getLabel() + " | nothing was supplied to inspect");
@@ -520,15 +272,6 @@ class Staff extends Person {
         completeInspection(target, result);
     }
 
-    /**
-     * Starts an inspection by closing the target, which keeps it unusable until the
-     * inspection finishes.
-     *
-     * <p>Starting and completing are separate so the closed state can be observed and
-     * demonstrated: a ride that is closed for inspection must refuse to run.</p>
-     *
-     * @param target the thing to inspect
-     */
     public void startInspection(Inspectable target) {
         if (target == null) {
             Output.log("INSPECT | " + getLabel() + " | nothing was supplied to inspect");
@@ -541,12 +284,6 @@ class Staff extends Person {
                 + " (isClosed = " + target.isClosed() + ")");
     }
 
-    /**
-     * Records the outcome and reopens the target, finishing the inspection.
-     *
-     * @param target the thing being inspected
-     * @param result a short description of the outcome
-     */
     public void completeInspection(Inspectable target, String result) {
         if (target == null) {
             Output.log("INSPECT | " + getLabel() + " | nothing was supplied to inspect");
@@ -565,175 +302,59 @@ class Staff extends Person {
                 + target.getInspectionStatus());
     }
 
-    /**
-     * Reports all details of this member of staff in a readable form.
-     *
-     * @return the staff id, name, age and role
-     */
     @Override
     public String toString() {
         return "Staff { " + describeCore() + " | role " + role + " }";
     }
 }
 
-/**
- * The reusable contract for anything the park's staff must inspect for safety.
- *
- * <p>This contract is deliberately shared by types that have nothing else in common:
- * a {@link Ride} is an attraction, a {@link Toilet} is a facility and neither is a
- * subtype of the other. Java interfaces are the mechanism for exactly this case —
- * a set of types that must honour the same behaviour without sharing a superclass.
- * A staff member can therefore write one method,
- * {@code performInspection(somethingThatCanBeInspected)}, and use it on a ride, on a
- * toilet, and later on a car park or a first-aid station.</p>
- *
- * <p>Only the inspection lifecycle belongs in the contract: closing the object while
- * the inspection is underway, recording the result, reporting the current status, and
- * reopening the object afterwards. Anything about running an attraction stays out of
- * it, because a toilet must honour the same contract as a ride.</p>
- *
+/** The reusable contract for anything the park's staff must inspect for safety.
  * @author Yanxin Wu
  * @version 1.0
  */
 interface Inspectable {
 
-    /**
-     * Reports the identifier of the object being inspected.
-     *
-     * @return the identifier of this inspectable object
-     */
     String getInspectableId();
 
-    /**
-     * Reports the name of the object being inspected.
-     *
-     * @return the name of this inspectable object
-     */
     String getInspectableName();
 
-    /**
-     * Closes this object because an inspection is starting, so it cannot be used
-     * until the inspection has finished.
-     *
-     * @param inspectorName the name of the staff member carrying out the inspection
-     */
     void closeForInspection(String inspectorName);
 
-    /**
-     * Records the outcome of the inspection that is currently underway.
-     *
-     * @param inspectorName the name of the staff member carrying out the inspection
-     * @param result        a short description of the outcome
-     * @throws IllegalStateException if no inspection is currently underway
-     */
     void recordInspectionResult(String inspectorName, String result);
 
-    /**
-     * Reopens this object once the inspection has finished, so it can be used again.
-     */
     void reopenAfterInspection();
 
-    /**
-     * Reports whether this object is currently closed for inspection.
-     *
-     * @return true while an inspection is underway and the object must not be used
-     */
     boolean isClosed();
 
-    /**
-     * Reports the current inspection status as one readable sentence.
-     *
-     * @return the open or closed state together with the last recorded outcome
-     */
     String getInspectionStatus();
 }
 
 
-/**
- * The shared machinery of every attraction in the park.
- *
- * <p>Every attraction — ride or show — has an identifier, a name, a waiting line,
- * a record of who has been served, an operator and the number of visitors it serves
- * in one cycle. That state and behaviour live here, once, so each specific kind of
- * attraction inherits it instead of repeating it.</p>
- *
- * <p>The class is abstract, so nobody can create a "generic attraction" that is none
- * of the specific kinds: a subclass must exist before an object can be built.</p>
- *
- * <p>What the subclasses cannot share is the rule for running a cycle. That rule is
- * the abstract method {@link #runCycle()}, so the shared machinery stays in one place
- * while each kind supplies its own decision about whether and how a cycle runs.</p>
- *
+/** The shared machinery of every attraction in the park.
  * @author Yanxin Wu
  * @version 1.0
  */
 abstract class Attraction {
 
-    /** The smallest batch an attraction may serve in one cycle. */
     private static final int MIN_VISITORS_PER_CYCLE = 1;
-
-    /** The largest batch an attraction may serve in one cycle. */
     private static final int MAX_VISITORS_PER_CYCLE = 200;
-
-    /** The longest acceptable attraction identifier, in characters. */
     private static final int MAX_ID_LENGTH = 20;
-
-    /** The longest acceptable attraction name, in characters. */
     private static final int MAX_NAME_LENGTH = 40;
-
-    /** The identifier the park uses to look this attraction up. */
     private final String attractionId;
-
-    /** The name visitors see on the sign. */
     private final String name;
-
-    /** How many visitors this attraction serves in one cycle. */
     private final int visitorsPerCycle;
-
-    /**
-     * The waiting line: visitors are served strictly in arrival order, so the queue is
-     * the natural fit. It has no fixed capacity, matching visitors who queue freely.
-     */
     private final Deque<Visitor> waitingLine = new ArrayDeque<>();
-
-    /**
-     * The visit history: visitors already served. It grows without a fixed size and the
-     * same visitor may legitimately appear more than once, so it is an ordered list
-     * rather than a set.
-     */
     private final List<Visitor> visitHistory = new ArrayList<>();
-
-    /** The member of staff running this attraction, or null when unstaffed. */
     private Staff operator;
-
-    /** How many cycles this attraction has completed during the day. */
     private int cyclesCompleted;
-
-    /** How many visitors the most recent cycle served. */
     private int lastCycleServed;
 
-    /**
-     * Builds an attraction after validating the values supplied by the caller.
-     *
-     * @param attractionId      the identifier used for lookups, letters and digits only
-     * @param name              the name of the attraction
-     * @param visitorsPerCycle  how many visitors one cycle serves
-     * @throws IllegalArgumentException if any value is missing or out of range
-     */
     protected Attraction(String attractionId, String name, int visitorsPerCycle) {
         this.attractionId = validateId(attractionId);
         this.name = validateName(name);
         this.visitorsPerCycle = validateVisitorsPerCycle(visitorsPerCycle);
     }
 
-    /**
-     * Checks that an attraction identifier is present, short enough, and built from
-     * letters, digits, hyphens and underscores so it survives the backup file format.
-     *
-     * @param attractionId the identifier supplied by the caller
-     * @return the trimmed identifier
-     * @throws IllegalArgumentException if the identifier is blank or contains other characters
-     */
     private static String validateId(String attractionId) {
         if (attractionId == null || attractionId.isBlank()) {
             throw new IllegalArgumentException("An attraction id is required and cannot be blank.");
@@ -750,13 +371,6 @@ abstract class Attraction {
         return trimmed;
     }
 
-    /**
-     * Checks that an attraction name is present and short enough.
-     *
-     * @param name the name supplied by the caller
-     * @return the trimmed name
-     * @throws IllegalArgumentException if the name is blank or too long
-     */
     private static String validateName(String name) {
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException("An attraction name is required and cannot be blank.");
@@ -769,13 +383,6 @@ abstract class Attraction {
         return trimmed;
     }
 
-    /**
-     * Checks that the batch size is inside the range the park allows.
-     *
-     * @param visitorsPerCycle the batch size supplied by the caller
-     * @return the validated batch size
-     * @throws IllegalArgumentException if the batch size is out of range
-     */
     private static int validateVisitorsPerCycle(int visitorsPerCycle) {
         if (visitorsPerCycle < MIN_VISITORS_PER_CYCLE || visitorsPerCycle > MAX_VISITORS_PER_CYCLE) {
             throw new IllegalArgumentException("Visitors per cycle must be between "
@@ -785,121 +392,49 @@ abstract class Attraction {
         return visitorsPerCycle;
     }
 
-    /**
-     * Reports the kind of attraction this is, for display and for the backup file.
-     *
-     * @return "Ride" or "Show"
-     */
     public abstract String getKind();
-
-    /**
-     * Runs one cycle in the way that suits this kind of attraction.
-     *
-     * <p>A ride runs only when it has an operator, at least one visitor waiting and it
-     * is not closed for inspection. A show runs whenever it has an operator, even to an
-     * empty house. Each subclass supplies its own rule here.</p>
-     *
-     * @return the number of visitors served by this cycle, which is zero when the
-     *         attraction refused to run or nobody was waiting
-     */
     public abstract int runCycle();
 
-    /**
-     * Reports the identifier of this attraction.
-     *
-     * @return the identifier used for lookups
-     */
     public String getAttractionId() {
         return attractionId;
     }
 
-    /**
-     * Reports the name of this attraction.
-     *
-     * @return the name
-     */
     public String getName() {
         return name;
     }
 
-    /**
-     * Reports how many visitors one cycle serves.
-     *
-     * @return the batch size
-     */
     public int getVisitorsPerCycle() {
         return visitorsPerCycle;
     }
 
-    /**
-     * Reports how many cycles this attraction has completed.
-     *
-     * @return the number of completed cycles
-     */
     public int getCyclesCompleted() {
         return cyclesCompleted;
     }
 
-    /**
-     * Reports how many visitors the most recent cycle served.
-     *
-     * @return the size of the last batch, or zero when the last attempt was refused
-     */
     public int getLastCycleServedCount() {
         return lastCycleServed;
     }
 
-    /**
-     * Reports the member of staff running this attraction.
-     *
-     * @return the operator, or null when the attraction is unstaffed
-     */
     public Staff getOperator() {
         return operator;
     }
 
-    /**
-     * Reports whether an operator is currently assigned.
-     *
-     * @return true when somebody is running this attraction
-     */
     public boolean hasOperator() {
         return operator != null;
     }
 
-    /**
-     * Reports how many visitors are waiting.
-     *
-     * @return the size of the waiting line
-     */
     public synchronized int getWaitingCount() {
         return waitingLine.size();
     }
 
-    /**
-     * Reports whether anybody is waiting.
-     *
-     * @return true when at least one visitor is in the line
-     */
     public synchronized boolean hasVisitorsWaiting() {
         return !waitingLine.isEmpty();
     }
 
-    /**
-     * Reports how many visitors this attraction has served.
-     *
-     * @return the size of the visit history
-     */
     public synchronized int getVisitHistorySize() {
         return visitHistory.size();
     }
 
-    /**
-     * Assigns the member of staff who will run this attraction.
-     *
-     * @param staff the member of staff taking over, or null to clear the assignment
-     * @return true when the assignment changed
-     */
     public synchronized boolean assignOperator(Staff staff) {
         if (staff == null) {
             Output.log("OPERATOR | " + attractionId + " | no staff member was supplied");
@@ -916,11 +451,6 @@ abstract class Attraction {
         return true;
     }
 
-    /**
-     * Removes the current operator, leaving the attraction unstaffed and unable to run.
-     *
-     * @return true when an operator was removed
-     */
     public synchronized boolean removeOperator() {
         if (operator == null) {
             Output.log("OPERATOR | " + attractionId + " | there is no operator to remove");
@@ -932,12 +462,6 @@ abstract class Attraction {
         return true;
     }
 
-    /**
-     * Adds a visitor to the end of the waiting line.
-     *
-     * @param visitor the visitor joining the line
-     * @throws IllegalArgumentException if the visitor is null
-     */
     public synchronized void addVisitorToLine(Visitor visitor) {
         if (visitor == null) {
             throw new IllegalArgumentException("A visitor is required to join the line.");
@@ -947,11 +471,6 @@ abstract class Attraction {
                 + " joined the line, position " + waitingLine.size());
     }
 
-    /**
-     * Removes and returns the visitor who has waited longest.
-     *
-     * @return the visitor at the front of the line, or null when the line is empty
-     */
     public synchronized Visitor removeNextVisitorFromLine() {
         Visitor next = waitingLine.pollFirst();
         if (next == null) {
@@ -964,9 +483,6 @@ abstract class Attraction {
         return next;
     }
 
-    /**
-     * Displays everybody waiting, in the order they joined the line.
-     */
     public synchronized void displayWaitingLine() {
         Output.log("QUEUE | " + attractionId + " | waiting line, in arrival order ("
                 + Output.visitors(waitingLine.size()) + "):");
@@ -981,12 +497,6 @@ abstract class Attraction {
         }
     }
 
-    /**
-     * Records that this attraction served a visitor.
-     *
-     * @param visitor the visitor who was served
-     * @throws IllegalArgumentException if the visitor is null
-     */
     public synchronized void recordVisitorInHistory(Visitor visitor) {
         if (visitor == null) {
             throw new IllegalArgumentException("A visitor is required to enter the history.");
@@ -996,16 +506,6 @@ abstract class Attraction {
                 + ", " + Output.visitors(visitHistory.size()) + " in the history");
     }
 
-    /**
-     * Checks whether a visitor already appears in the visit history.
-     *
-     * <p>{@code List.contains} uses {@link Visitor#equals(Object)}, which compares the
-     * visitor identifier, so the same person is recognised even when a different object
-     * describes them.</p>
-     *
-     * @param visitor the visitor to look for
-     * @return true when that visitor has been served at least once
-     */
     public synchronized boolean isInVisitHistory(Visitor visitor) {
         boolean found = visitor != null && visitHistory.contains(visitor);
         Output.log("HISTORY | " + attractionId + " | " + (visitor == null ? "no visitor given" : visitor.getLabel())
@@ -1013,82 +513,38 @@ abstract class Attraction {
         return found;
     }
 
-    /**
-     * Displays the visit history in the order visitors were served.
-     */
     public synchronized void displayVisitHistory() {
-        Output.log("HISTORY | " + attractionId + " | visit history, in service order ("
-                + Output.visitors(visitHistory.size()) + "):");
-        if (visitHistory.isEmpty()) {
-            System.out.println("    (nobody has been served yet)");
-            return;
-        }
-        int position = 1;
-        for (Visitor visitor : visitHistory) {
-            System.out.println("    " + position + ". " + visitor);
-            position++;
-        }
+        showHistory("visit history, in service order (" + Output.visitors(visitHistory.size()) + ")",
+                visitHistory, Visitor::toString);
     }
 
-    /**
-     * Displays the visit history ordered by the visitor's age.
-     *
-     * <p>The ordering comes from {@link Visitor#compareTo(Visitor)}, so no comparator is
-     * needed here: {@code Collections.sort} uses the visitors' natural order. The
-     * history itself keeps service order; only the copy is sorted.</p>
-     */
     public synchronized void displayVisitHistoryByAge() {
         List<Visitor> ordered = new ArrayList<>(visitHistory);
-        Collections.sort(ordered);
-        Output.log("HISTORY | " + attractionId + " | visit history, ordered by age (youngest first):");
-        if (ordered.isEmpty()) {
-            System.out.println("    (nobody has been served yet)");
-            return;
-        }
-        int position = 1;
-        for (Visitor visitor : ordered) {
-            System.out.println("    " + position + ". age " + visitor.getAge() + " - " + visitor);
-            position++;
-        }
+        ordered.sort(null);
+        showHistory("visit history, ordered by age (youngest first)", ordered,
+                visitor -> "age " + visitor.getAge() + " - " + visitor);
     }
 
-    /**
-     * Displays the visit history ordered by name, then by visitor id for visitors who
-     * share a name.
-     *
-     * <p>This order is independent of age and comes from a {@link Comparator} built on
-     * the fly, which is the mechanism used when the natural order is not the one you
-     * want.</p>
-     */
     public synchronized void displayVisitHistoryByNameThenId() {
         List<Visitor> ordered = new ArrayList<>(visitHistory);
-        Comparator<Visitor> byNameThenId =
-                Comparator.comparing(Visitor::getName).thenComparing(Visitor::getId);
-        ordered.sort(byNameThenId);
-        Output.log("HISTORY | " + attractionId
-                + " | visit history, ordered by name then by visitor id (age not used):");
+        ordered.sort(Comparator.comparing(Visitor::getName).thenComparing(Visitor::getId));
+        showHistory("visit history, ordered by name then by visitor id (age not used)", ordered,
+                visitor -> visitor.getName() + " [id " + visitor.getId() + "]");
+    }
+
+    /** Prints one numbered listing, so the three orders share a single loop. */
+    private void showHistory(String title, List<Visitor> ordered,
+            java.util.function.Function<Visitor, String> line) {
+        Output.log("HISTORY | " + attractionId + " | " + title + ":");
         if (ordered.isEmpty()) {
             System.out.println("    (nobody has been served yet)");
             return;
         }
-        int position = 1;
-        for (Visitor visitor : ordered) {
-            System.out.println("    " + position + ". " + visitor.getName()
-                    + " [id " + visitor.getId() + "]");
-            position++;
+        for (int position = 1; position <= ordered.size(); position++) {
+            System.out.println("    " + position + ". " + line.apply(ordered.get(position - 1)));
         }
     }
 
-    /**
-     * Takes up to the requested number of visitors from the front of the line and
-     * records them in the history.
-     *
-     * <p>This is the shared half of running a cycle: both kinds of attraction do exactly
-     * this once their own rule says a cycle may run.</p>
-     *
-     * @param requested the greatest number of visitors to serve
-     * @return the number taken and recorded; a partial batch when the line runs short
-     */
     protected synchronized int serveVisitorsFromLine(int requested) {
         int taken = 0;
         while (taken < requested && !waitingLine.isEmpty()) {
@@ -1101,11 +557,6 @@ abstract class Attraction {
         return taken;
     }
 
-    /**
-     * Marks one cycle as completed and remembers how big the batch was.
-     *
-     * @param servedVisitors the number of visitors the cycle served
-     */
     protected synchronized void completeCycle(int servedVisitors) {
         cyclesCompleted++;
         lastCycleServed = servedVisitors;
@@ -1113,15 +564,6 @@ abstract class Attraction {
                 + Output.visitors(servedVisitors));
     }
 
-    /**
-     * Restores the number of cycles this attraction had completed when it was saved.
-     *
-     * <p>Only the backup code calls this, when rebuilding an attraction from a file; a
-     * restored park must report the same cycle count as the park that was saved.</p>
-     *
-     * @param cycles the number of cycles to restore; must not be negative
-     * @throws IllegalArgumentException if the count is negative
-     */
     public synchronized void restoreCycleCount(int cycles) {
         if (cycles < 0) {
             throw new IllegalArgumentException("A cycle count cannot be negative: " + cycles);
@@ -1129,29 +571,14 @@ abstract class Attraction {
         this.cyclesCompleted = cycles;
     }
 
-    /**
-     * Reports who is waiting, as a copy the caller may keep while the park keeps working.
-     *
-     * @return a new list holding the waiting visitors in arrival order
-     */
     public synchronized List<Visitor> getWaitingLineSnapshot() {
         return new ArrayList<>(waitingLine);
     }
 
-    /**
-     * Reports who has been served, as a copy the caller may keep.
-     *
-     * @return a new list holding the served visitors in service order
-     */
     public synchronized List<Visitor> getVisitHistorySnapshot() {
         return new ArrayList<>(visitHistory);
     }
 
-    /**
-     * Reports all details of this attraction in a readable form.
-     *
-     * @return the kind, id, name, operator, batch size, queue and history counts
-     */
     @Override
     public String toString() {
         String operatorText = operator == null ? "unstaffed" : operator.getLabel();
@@ -1162,74 +589,31 @@ abstract class Attraction {
     }
 }
 
-/**
- * A ride, such as a roller coaster or a merry-go-round.
- *
- * <p>A ride is an {@link Attraction} that also honours the {@link Inspectable} contract,
- * because rides must be inspected for technical reasons. A ride only runs when it has an
- * operator, at least one visitor waiting, and it is not closed for inspection.</p>
- *
+/** A ride, such as a roller coaster or a merry-go-round.
  * @author Yanxin Wu
  * @version 1.0
  */
 class Ride extends Attraction implements Inspectable {
 
-    /** The smallest batch a ride may serve in one cycle when none is supplied. */
     public static final int DEFAULT_SEATS_PER_CYCLE = 4;
-
-    /** True while an inspection is underway and the ride must not be used. */
     private boolean closedForInspection;
-
-    /** The name of the staff member inspecting the ride, or null when nobody is. */
     private String currentInspector;
-
-    /** The outcome recorded by the most recent inspection. */
     private String lastInspectionResult = "no inspection recorded";
-
-    /** The name of the staff member who recorded the most recent outcome. */
     private String lastInspector = "nobody";
 
-    /**
-     * Builds a ride with the standard batch size.
-     *
-     * @param attractionId the identifier used for lookups
-     * @param name         the name of the ride
-     * @throws IllegalArgumentException if any value is missing or out of range
-     */
     public Ride(String attractionId, String name) {
         this(attractionId, name, DEFAULT_SEATS_PER_CYCLE);
     }
 
-    /**
-     * Builds a ride with an explicit batch size.
-     *
-     * @param attractionId     the identifier used for lookups
-     * @param name             the name of the ride
-     * @param visitorsPerCycle how many riders one dispatch serves
-     * @throws IllegalArgumentException if any value is missing or out of range
-     */
     public Ride(String attractionId, String name, int visitorsPerCycle) {
         super(attractionId, name, visitorsPerCycle);
     }
 
-    /**
-     * Reports the kind of attraction this is.
-     *
-     * @return the text "Ride"
-     */
     @Override
     public String getKind() {
         return "Ride";
     }
 
-    /**
-     * Runs one dispatch, but only when the ride is allowed to run.
-     *
-     * <p>The ride refuses — and says why — when it has no operator, when nobody is
-     * waiting, or when it is closed for inspection.</p>
-     *
-     * @return the number of riders served, or zero when the ride refused
-     */
     @Override
     public synchronized int runCycle() {
         Output.log("RUN | " + getAttractionId() + " | ride prepares to dispatch");
@@ -1254,31 +638,16 @@ class Ride extends Attraction implements Inspectable {
         return served;
     }
 
-    /**
-     * Reports the identifier used for inspections.
-     *
-     * @return the attraction identifier
-     */
     @Override
     public String getInspectableId() {
         return getAttractionId();
     }
 
-    /**
-     * Reports the name used for inspections.
-     *
-     * @return the attraction name
-     */
     @Override
     public String getInspectableName() {
         return getName();
     }
 
-    /**
-     * Closes the ride because an inspection is starting.
-     *
-     * @param inspectorName the name of the staff member carrying out the inspection
-     */
     @Override
     public synchronized void closeForInspection(String inspectorName) {
         if (inspectorName == null || inspectorName.isBlank()) {
@@ -1295,14 +664,6 @@ class Ride extends Attraction implements Inspectable {
                 + currentInspector);
     }
 
-    /**
-     * Records the outcome of the inspection that is underway.
-     *
-     * @param inspectorName the name of the staff member carrying out the inspection
-     * @param result        a short description of the outcome
-     * @throws IllegalStateException    if no inspection is underway
-     * @throws IllegalArgumentException if the result is blank
-     */
     @Override
     public synchronized void recordInspectionResult(String inspectorName, String result) {
         if (!closedForInspection) {
@@ -1317,9 +678,6 @@ class Ride extends Attraction implements Inspectable {
         Output.log("INSPECT | " + getAttractionId() + " | result recorded: " + lastInspectionResult);
     }
 
-    /**
-     * Reopens the ride once the inspection has finished.
-     */
     @Override
     public synchronized void reopenAfterInspection() {
         if (!closedForInspection) {
@@ -1331,21 +689,11 @@ class Ride extends Attraction implements Inspectable {
         Output.log("INSPECT | " + getAttractionId() + " | ride reopened after inspection");
     }
 
-    /**
-     * Reports whether the ride is closed for inspection.
-     *
-     * @return true while an inspection is underway
-     */
     @Override
     public synchronized boolean isClosed() {
         return closedForInspection;
     }
 
-    /**
-     * Reports the current inspection status as one readable sentence.
-     *
-     * @return the open or closed state together with the last outcome
-     */
     @Override
     public synchronized String getInspectionStatus() {
         if (closedForInspection) {
@@ -1355,69 +703,27 @@ class Ride extends Attraction implements Inspectable {
     }
 }
 
-/**
- * A show, such as a live performance.
- *
- * <p>A show is an {@link Attraction} like a ride: it forms a waiting line, admits
- * visitors in batches, keeps a history and needs an operator. What differs is the rule
- * for running a cycle. A show goes ahead whether or not anybody is waiting — a
- * performance to an empty house still happens and still counts as a cycle — so the show
- * never refuses for an empty queue, but it does refuse without an operator.</p>
- *
- * <p>A show is deliberately <em>not</em> {@link Inspectable}: performers on a stage need
- * no technical inspection, which is exactly why the contract is an interface rather than
- * a superclass shared by every attraction.</p>
- *
+/** A show, such as a live performance.
  * @author Yanxin Wu
  * @version 1.0
  */
 class Show extends Attraction {
 
-    /** The smallest batch a show may admit in one performance when none is supplied. */
     public static final int DEFAULT_SEATS_PER_CYCLE = 6;
 
-    /**
-     * Builds a show with the standard audience size.
-     *
-     * @param attractionId the identifier used for lookups
-     * @param name         the name of the show
-     * @throws IllegalArgumentException if any value is missing or out of range
-     */
     public Show(String attractionId, String name) {
         this(attractionId, name, DEFAULT_SEATS_PER_CYCLE);
     }
 
-    /**
-     * Builds a show with an explicit audience size.
-     *
-     * @param attractionId     the identifier used for lookups
-     * @param name             the name of the show
-     * @param visitorsPerCycle how many visitors one performance admits
-     * @throws IllegalArgumentException if any value is missing or out of range
-     */
     public Show(String attractionId, String name, int visitorsPerCycle) {
         super(attractionId, name, visitorsPerCycle);
     }
 
-    /**
-     * Reports the kind of attraction this is.
-     *
-     * @return the text "Show"
-     */
     @Override
     public String getKind() {
         return "Show";
     }
 
-    /**
-     * Runs one performance.
-     *
-     * <p>The show needs an operator and nothing else: the queue may be empty and the
-     * performance still goes ahead, admitting as many visitors as are waiting, up to its
-     * batch size. An empty performance is still counted as a cycle.</p>
-     *
-     * @return the number of visitors admitted, which may be zero for an empty house
-     */
     @Override
     public synchronized int runCycle() {
         Output.log("RUN | " + getAttractionId() + " | show prepares a performance");
@@ -1437,65 +743,26 @@ class Show extends Attraction {
     }
 }
 
-/**
- * A toilet in the park: a facility, not an attraction.
- *
- * <p>A toilet has nothing in common with a ride except one thing — staff must be able to
- * inspect it. It therefore implements the {@link Inspectable} contract but does not
- * extend {@link Attraction}: no waiting line, no history, no operator, no cycles. This is
- * the case that shows why the inspection contract has to be an interface rather than a
- * shared superclass.</p>
- *
+/** A toilet in the park: a facility, not an attraction.
  * @author Yanxin Wu
  * @version 1.0
  */
 class Toilet implements Inspectable {
 
-    /** The longest acceptable facility identifier, in characters. */
     private static final int MAX_ID_LENGTH = 20;
-
-    /** The longest acceptable facility name, in characters. */
     private static final int MAX_NAME_LENGTH = 40;
-
-    /** The identifier of this facility. */
     private final String facilityId;
-
-    /** The name or location of this facility, for example "Toilet near the gate". */
     private final String name;
-
-    /** True while an inspection is underway and the toilet must not be used. */
     private boolean closedForInspection;
-
-    /** The name of the staff member inspecting the toilet, or null when nobody is. */
     private String currentInspector;
-
-    /** The outcome recorded by the most recent inspection. */
     private String lastInspectionResult = "no inspection recorded";
-
-    /** The name of the staff member who recorded the most recent outcome. */
     private String lastInspector = "nobody";
 
-    /**
-     * Builds a toilet after validating the values supplied by the caller.
-     *
-     * @param facilityId the identifier of the facility
-     * @param name       the name or location of the facility
-     * @throws IllegalArgumentException if any value is missing or too long
-     */
     public Toilet(String facilityId, String name) {
         this.facilityId = validateText(facilityId, MAX_ID_LENGTH, "facility id");
         this.name = validateText(name, MAX_NAME_LENGTH, "facility name");
     }
 
-    /**
-     * Checks that a text value is present and not too long.
-     *
-     * @param value    the value supplied by the caller
-     * @param maxLength the greatest acceptable length
-     * @param label    the name of the value, used in the error message
-     * @return the trimmed value
-     * @throws IllegalArgumentException if the value is blank or too long
-     */
     private static String validateText(String value, int maxLength, String label) {
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException("A " + label + " is required and cannot be blank.");
@@ -1508,31 +775,16 @@ class Toilet implements Inspectable {
         return trimmed;
     }
 
-    /**
-     * Reports the identifier used for inspections.
-     *
-     * @return the facility identifier
-     */
     @Override
     public String getInspectableId() {
         return facilityId;
     }
 
-    /**
-     * Reports the name used for inspections.
-     *
-     * @return the facility name
-     */
     @Override
     public String getInspectableName() {
         return name;
     }
 
-    /**
-     * Closes the toilet because an inspection is starting.
-     *
-     * @param inspectorName the name of the staff member carrying out the inspection
-     */
     @Override
     public synchronized void closeForInspection(String inspectorName) {
         if (inspectorName == null || inspectorName.isBlank()) {
@@ -1548,14 +800,6 @@ class Toilet implements Inspectable {
         Output.log("INSPECT | " + facilityId + " | toilet closed for inspection by " + currentInspector);
     }
 
-    /**
-     * Records the outcome of the inspection that is underway.
-     *
-     * @param inspectorName the name of the staff member carrying out the inspection
-     * @param result        a short description of the outcome
-     * @throws IllegalStateException    if no inspection is underway
-     * @throws IllegalArgumentException if the result is blank
-     */
     @Override
     public synchronized void recordInspectionResult(String inspectorName, String result) {
         if (!closedForInspection) {
@@ -1570,9 +814,6 @@ class Toilet implements Inspectable {
         Output.log("INSPECT | " + facilityId + " | result recorded: " + lastInspectionResult);
     }
 
-    /**
-     * Reopens the toilet once the inspection has finished.
-     */
     @Override
     public synchronized void reopenAfterInspection() {
         if (!closedForInspection) {
@@ -1584,21 +825,11 @@ class Toilet implements Inspectable {
         Output.log("INSPECT | " + facilityId + " | toilet reopened after inspection");
     }
 
-    /**
-     * Reports whether the toilet is closed for inspection.
-     *
-     * @return true while an inspection is underway
-     */
     @Override
     public synchronized boolean isClosed() {
         return closedForInspection;
     }
 
-    /**
-     * Reports the current inspection status as one readable sentence.
-     *
-     * @return the open or closed state together with the last outcome
-     */
     @Override
     public synchronized String getInspectionStatus() {
         if (closedForInspection) {
@@ -1607,11 +838,6 @@ class Toilet implements Inspectable {
         return "OPEN | last inspection: " + lastInspectionResult + " (by " + lastInspector + ")";
     }
 
-    /**
-     * Reports all details of this facility in a readable form.
-     *
-     * @return the id, name and inspection status
-     */
     @Override
     public String toString() {
         return "Toilet { id " + facilityId + " | " + name + " | " + getInspectionStatus() + " }";
@@ -1619,19 +845,7 @@ class Toilet implements Inspectable {
 }
 
 
-/**
- * The whole park: the collection of attractions management works with at once.
- *
- * <p>Three different collections are used here, each for a different job:</p>
- * <ul>
- *   <li>A {@code HashMap} maps an attraction identifier to its attraction. Looking one
- *       up by id is a single step rather than a walk through every attraction.</li>
- *   <li>An {@code ArrayList} keeps the attractions in the order they were registered, so
- *       reports can be printed in a stable, readable order.</li>
- *   <li>A {@code HashSet} unites the visitors of every history without duplicates, which
- *       is exactly what "distinct visitors the park has admitted" means.</li>
- * </ul>
- *
+/** The whole park: the collection of attractions management works with at once.
  * @author Yanxin Wu
  * @version 1.0
  */
@@ -1649,14 +863,6 @@ class ParkManager {
     /** Visitors admitted to the park, keyed by identifier, in the order they were typed in. */
     private final Map<String, Visitor> visitorById = new LinkedHashMap<>();
 
-    /**
-     * Registers a member of staff with the park, so staff typed in are saved and listed
-     * even before they are given an attraction to run.
-     *
-     * @param staff the staff member to add
-     * @return true when the staff member was added, false when that identifier is taken
-     * @throws IllegalArgumentException if the staff member is null
-     */
     public boolean registerStaff(Staff staff) {
         if (staff == null) {
             throw new IllegalArgumentException("A staff member is required to register.");
@@ -1669,14 +875,6 @@ class ParkManager {
         return true;
     }
 
-    /**
-     * Registers a visitor with the park, so a visitor typed in is saved and listed before
-     * they have joined a line.
-     *
-     * @param visitor the visitor to add
-     * @return true when the visitor was added, false when that identifier is taken
-     * @throws IllegalArgumentException if the visitor is null
-     */
     public boolean registerVisitor(Visitor visitor) {
         if (visitor == null) {
             throw new IllegalArgumentException("A visitor is required to register.");
@@ -1689,31 +887,14 @@ class ParkManager {
         return true;
     }
 
-    /**
-     * Reports the staff registered with the park, in the order they were registered.
-     *
-     * @return an unmodifiable view of the registered staff
-     */
     public Collection<Staff> getAllStaff() {
         return Collections.unmodifiableCollection(staffById.values());
     }
 
-    /**
-     * Reports the visitors registered with the park, in the order they were registered.
-     *
-     * @return an unmodifiable view of the registered visitors
-     */
     public Collection<Visitor> getAllVisitors() {
         return Collections.unmodifiableCollection(visitorById.values());
     }
 
-    /**
-     * Registers an attraction with the park.
-     *
-     * @param attraction the attraction to add
-     * @return true when the attraction was added
-     * @throws IllegalArgumentException if the attraction is null
-     */
     public boolean registerAttraction(Attraction attraction) {
         if (attraction == null) {
             throw new IllegalArgumentException("An attraction is required to register.");
@@ -1729,12 +910,6 @@ class ParkManager {
         return true;
     }
 
-    /**
-     * Finds an attraction by its identifier in a single step.
-     *
-     * @param attractionId the identifier to look for
-     * @return the attraction, or null when no attraction uses that identifier
-     */
     public Attraction findAttraction(String attractionId) {
         if (attractionId == null || attractionId.isBlank()) {
             Output.log("PARK | a blank attraction id cannot be looked up");
@@ -1750,27 +925,14 @@ class ParkManager {
         return found;
     }
 
-    /**
-     * Reports all attractions in registration order.
-     *
-     * @return an unmodifiable view of the attractions, in registration order
-     */
     public List<Attraction> getAllAttractions() {
         return Collections.unmodifiableList(registrationOrder);
     }
 
-    /**
-     * Reports how many attractions are registered.
-     *
-     * @return the number of attractions
-     */
     public int getAttractionCount() {
         return registrationOrder.size();
     }
 
-    /**
-     * Displays every registered attraction with its current state.
-     */
     public void displayAllAttractions() {
         Output.log("PARK | " + getAttractionCount() + " attraction(s) registered, in registration order:");
         if (registrationOrder.isEmpty()) {
@@ -1782,15 +944,6 @@ class ParkManager {
         }
     }
 
-    /**
-     * Reports how many seats one attraction has served during the day.
-     *
-     * <p>A seat is one admission, so a visitor who came three times counts three times
-     * here: the size of the visit history is exactly that number.</p>
-     *
-     * @param attractionId the identifier of the attraction
-     * @return the number of seats served, or zero when the attraction is unknown
-     */
     public int getSeatCountFor(String attractionId) {
         Attraction attraction = attractionsById.get(keyOf(attractionId));
         if (attraction == null) {
@@ -1800,20 +953,10 @@ class ParkManager {
         return attraction.getVisitHistorySize();
     }
 
-    /**
-     * Turns a given identifier into the key the map uses, so a missing identifier looks
-     * itself up as the empty string instead of failing.
-     *
-     * @param attractionId the identifier as it arrived, possibly null
-     * @return the identifier trimmed, never null
-     */
     private static String keyOf(String attractionId) {
         return attractionId == null ? "" : attractionId.trim();
     }
 
-    /**
-     * Displays the number of seats each attraction has served.
-     */
     public void displaySeatsPerAttraction() {
         Output.log("PARK | seats served by each attraction:");
         if (registrationOrder.isEmpty()) {
@@ -1830,15 +973,6 @@ class ParkManager {
         System.out.println("    total seats across the park: " + total);
     }
 
-    /**
-     * Collects the visitors the park has admitted, counting each person once.
-     *
-     * <p>A {@code HashSet} decides "already held" with {@link Visitor#equals(Object)} and
-     * {@link Visitor#hashCode()}, which compare the visitor identifier. The same person
-     * served at three attractions therefore enters the set once.</p>
-     *
-     * @return the distinct visitors admitted across all attractions
-     */
     public Set<Visitor> collectDistinctVisitors() {
         Set<Visitor> distinct = new HashSet<>();
         for (Attraction attraction : registrationOrder) {
@@ -1847,35 +981,18 @@ class ParkManager {
         return distinct;
     }
 
-    /**
-     * Reports how many different visitors the park has admitted during the day.
-     *
-     * @return the number of distinct visitors
-     */
     public int getDistinctVisitorCount() {
         int count = collectDistinctVisitors().size();
         Output.log("PARK | " + count + " distinct visitor(s) admitted across all attractions");
         return count;
     }
 
-    /**
-     * Reports every visitor the park has admitted, ordered by visitor id so the result is
-     * stable and easy to read.
-     *
-     * @return the distinct visitors in id order
-     */
     public List<Visitor> getDistinctVisitorsInIdOrder() {
         List<Visitor> ordered = new ArrayList<>(collectDistinctVisitors());
         ordered.sort((first, second) -> first.getId().compareTo(second.getId()));
         return ordered;
     }
 
-    /**
-     * Reports the visitors of one attraction's history, for comparison after a restore.
-     *
-     * @param attractionId the identifier of the attraction
-     * @return the served visitors, or an empty list when the attraction is unknown
-     */
     public Collection<Visitor> getHistoryOf(String attractionId) {
         Attraction attraction = attractionsById.get(keyOf(attractionId));
         if (attraction == null) {
@@ -1884,12 +1001,6 @@ class ParkManager {
         return attraction.getVisitHistorySnapshot();
     }
 
-    /**
-     * Reports the waiting visitors of one attraction, for comparison after a restore.
-     *
-     * @param attractionId the identifier of the attraction
-     * @return the waiting visitors, or an empty list when the attraction is unknown
-     */
     public Collection<Visitor> getQueueOf(String attractionId) {
         Attraction attraction = attractionsById.get(keyOf(attractionId));
         if (attraction == null) {
@@ -1900,68 +1011,24 @@ class ParkManager {
 }
 
 
-/**
- * Backs the park up to a text file and restores it afterwards.
- *
- * <p>One file holds the whole park, one record per line, with the values separated by a
- * vertical bar. Records appear in groups: people first, then attractions, then the
- * references that say who is waiting and who has been served.</p>
- *
- * <p>The three rules the brief asks for are all enforced here:</p>
- * <ul>
- *   <li>Every read and write happens inside try-with-resources, so the file is closed
- *       whether the work succeeds or throws.</li>
- *   <li>A missing or unreadable file is reported and the restore returns no park instead
- *       of crashing the program.</li>
- *   <li>A malformed line is reported with its line number and skipped, so one bad record
- *       never costs the rest of the park's data.</li>
- * </ul>
- *
- * <p>Inspection state is not saved: it describes an inspection happening right now, not
- * durable park data. Everything the brief names — attractions, their operators, the
- * visitors waiting in each line and the visitors in each history — is saved.</p>
- *
+/** Backs the park up to a text file and restores it afterwards.
  * @author Yanxin Wu
  * @version 1.0
  */
 final class ParkStorage {
 
-    /** The file name used when the caller does not choose one. */
     public static final String DEFAULT_FILE_NAME = "park-data.txt";
-
-    /** The character that separates the values of one record. */
     private static final String SEPARATOR = "|";
-
-    /** The record type for a member of staff. */
     private static final String TYPE_STAFF = "STAFF";
-
-    /** The record type for a visitor. */
     private static final String TYPE_VISITOR = "VISITOR";
-
-    /** The record type for an attraction. */
     private static final String TYPE_ATTRACTION = "ATTRACTION";
-
-    /** The record type for a visitor waiting in a line. */
     private static final String TYPE_QUEUE = "QUEUE";
-
-    /** The record type for a visitor in a history. */
     private static final String TYPE_HISTORY = "HISTORY";
 
-    /**
-     * Utility class: it only holds static helpers and must never be instantiated.
-     */
     private ParkStorage() {
         // no instances required
     }
 
-    /**
-     * Saves every attraction of the park, its operator, its waiting line and its history.
-     *
-     * @param park     the park to save
-     * @param fileName the file to write, created or replaced
-     * @return true when the whole park was written
-     * @throws IllegalArgumentException if the park is null or the file name is blank
-     */
     public static boolean save(ParkManager park, String fileName) {
         if (park == null) {
             throw new IllegalArgumentException("A park is required to save.");
@@ -2037,13 +1104,6 @@ final class ParkStorage {
         return true;
     }
 
-    /**
-     * Loads a park back from the file written by {@link #save(ParkManager, String)}.
-     *
-     * @param fileName the file to read
-     * @return the restored park, or null when the file is missing or cannot be read
-     * @throws IllegalArgumentException if the file name is blank
-     */
     public static ParkManager load(String fileName) {
         if (fileName == null || fileName.isBlank()) {
             throw new IllegalArgumentException("A file name is required to load.");
@@ -2107,17 +1167,6 @@ final class ParkStorage {
         return park;
     }
 
-    /**
-     * Reads one line and stores the record it carries.
-     *
-     * @param line            the line to read
-     * @param staffById       the staff found so far, keyed by id
-     * @param visitorById     the visitors found so far, keyed by id
-     * @param attractionsById the attractions found so far, keyed by id
-     * @param queueReferences the queue references found so far
-     * @param historyReferences the history references found so far
-     * @throws RuntimeException when the line is not in the expected format
-     */
     private static void readLine(String line,
                                  Map<String, Staff> staffById,
                                  Map<String, Visitor> visitorById,
@@ -2182,14 +1231,6 @@ final class ParkStorage {
         }
     }
 
-    /**
-     * Checks that a record carries the number of values its type requires.
-     *
-     * @param values   the values read from the line
-     * @param expected the number of values the type requires
-     * @param type     the record type, used in the error message
-     * @throws IllegalArgumentException when the line is short or long
-     */
     private static void requireValues(String[] values, int expected, String type) {
         if (values.length != expected) {
             throw new IllegalArgumentException(
@@ -2198,15 +1239,6 @@ final class ParkStorage {
         }
     }
 
-    /**
-     * Attaches the queue and history references to the attractions they belong to.
-     *
-     * @param references      the references to attach, each holding an attraction id and a visitor id
-     * @param description     what the references describe, used in the messages
-     * @param attractionsById the attractions keyed by id
-     * @param visitorById     the visitors keyed by id
-     * @return the number of references that could not be used
-     */
     private static int attachReferences(List<String[]> references,
                                         String description,
                                         Map<String, Attraction> attractionsById,
@@ -2230,48 +1262,21 @@ final class ParkStorage {
         return problems;
     }
 
-    /**
-     * Joins the values of one record with the separator.
-     *
-     * @param values the values of the record, the record type first
-     * @return the record as a single line
-     */
     private static String join(String... values) {
         return String.join(SEPARATOR, values);
     }
 }
 
-/**
- * Runs one attraction's cycles on a worker thread (Part 8).
- *
- * <p>Each instance is handed to a thread pool as an independent job: the job runs the
- * requested number of cycles and adds every batch it served to the park-wide
- * {@link VisitorCounter}. Because each attraction keeps its own line and history, the
- * jobs do not share those structures — the only shared state is the counter, which is
- * safe to update from many threads at once.</p>
- *
+/** Runs one attraction's cycles on a worker thread (Part 8).
  * @author Yanxin Wu
  * @version 1.0
  */
 class AttractionRunner implements Runnable {
 
-    /** The attraction whose cycles this job runs. */
     private final Attraction attraction;
-
-    /** How many cycles this job asks the attraction to run. */
     private final int cyclesToRun;
-
-    /** The park-wide tally every finished cycle contributes to. */
     private final VisitorCounter counter;
 
-    /**
-     * Builds a job for one attraction.
-     *
-     * @param attraction the attraction to run
-     * @param cyclesToRun how many cycles to run; must not be negative
-     * @param counter the park-wide tally to update
-     * @throws IllegalArgumentException if an argument is null or the cycle count is negative
-     */
     public AttractionRunner(Attraction attraction, int cyclesToRun, VisitorCounter counter) {
         if (attraction == null) {
             throw new IllegalArgumentException("An attraction is required to run.");
@@ -2287,12 +1292,6 @@ class AttractionRunner implements Runnable {
         this.counter = counter;
     }
 
-    /**
-     * Runs the cycles and reports each batch to the park-wide tally.
-     *
-     * <p>A cycle that the attraction refuses serves nobody, so it contributes zero and
-     * the tally stays correct.</p>
-     */
     @Override
     public void run() {
         String worker = Thread.currentThread().getName();
@@ -2310,16 +1309,7 @@ class AttractionRunner implements Runnable {
 }
 
 
-/**
- * The park-wide tally of visitors served, shared by every attraction running at the
- * same time (Part 8).
- *
- * <p>A plain {@code int} field would be unsafe here. Two worker threads can read the
- * same old value, each add its own amount and write the result back, so one of the two
- * increments is silently lost. {@link AtomicInteger} performs the read-modify-write
- * as a single atomic operation, so the total is always correct however the threads
- * interleave.</p>
- *
+/** The park-wide tally of visitors served, shared by every attraction running at the
  * @author Yanxin Wu
  * @version 1.0
  */
@@ -2328,12 +1318,6 @@ class VisitorCounter {
     /** The park-wide total of visitors served, updated safely from many threads. */
     private final AtomicInteger totalServed = new AtomicInteger(0);
 
-    /**
-     * Adds the number of visitors served by one cycle to the park-wide total.
-     *
-     * @param servedVisitors the number served by the cycle just finished; must not be negative
-     * @throws IllegalArgumentException if the count is negative
-     */
     public void addVisitorsServed(int servedVisitors) {
         if (servedVisitors < 0) {
             throw new IllegalArgumentException("Served count cannot be negative: " + servedVisitors);
@@ -2341,18 +1325,10 @@ class VisitorCounter {
         totalServed.addAndGet(servedVisitors);
     }
 
-    /**
-     * Reports the park-wide total accumulated so far.
-     *
-     * @return the total number of visitors served across all attractions
-     */
     public int getTotalServed() {
         return totalServed.get();
     }
 
-    /**
-     * Clears the tally, ready for a new demonstration run.
-     */
     public void reset() {
         totalServed.set(0);
     }
@@ -2360,117 +1336,72 @@ class VisitorCounter {
 
 
 /**
- * A typing front desk for the theme park: the operator of the program types in the
- * visitors, the staff, the attractions and what happens to them.
- *
- * <p>This is the interactive counterpart of {@link AssignmentTwo}. The demonstration
- * class runs a fixed script so the marker can compare the console output with
- * {@code sample-output.txt}; this class lets the same objects be driven by hand, one
- * choice at a time, exactly like the front desk of the first assignment.</p>
- *
- * <p>Every value is read line by line rather than token by token, so names such as
- * "Alice Chen" may contain a space. Pressing Enter on an empty line accepts the default
- * shown in the square brackets. Reaching the end of the input (the user presses
- * Ctrl+Z then Enter, or the input is piped from a file) ends the session cleanly.</p>
+ * The staff front desk: a typed menu that works on one park.
  *
  * @author Yanxin Wu
  * @version 1.0
  */
 class FrontDesk {
 
-    /** Every visitor typed in so far, keyed by identifier so a line can name one. */
+    /** Everything typed in so far, keyed by identifier so a line can name one. */
     private final Map<String, Visitor> visitors = new LinkedHashMap<>();
-
-    /** Every staff member typed in so far, keyed by identifier. */
     private final Map<String, Staff> staffMembers = new LinkedHashMap<>();
-
-    /** Every attraction typed in so far, keyed by identifier. */
     private final Map<String, Attraction> attractions = new LinkedHashMap<>();
-
-    /** Toilets are facilities rather than attractions, so they are kept separately. */
     private final Map<String, Toilet> toilets = new LinkedHashMap<>();
 
-    /** Inspections that have been started but not yet finished, keyed by facility id. */
+    /** Inspections started but not yet finished, keyed by facility id. */
     private final Map<String, Staff> openInspections = new LinkedHashMap<>();
 
-    /** The identifiers registered with the park, so a lookup is only attempted when it can work. */
+    /** Identifiers registered with the park, so a lookup is only tried when it can work. */
     private final Set<String> registered = new LinkedHashSet<>();
-
-    /** The park the typed attractions are registered in. */
-    private ParkManager park = new ParkManager();
-
-    /** The park-wide total of visitors served, shared with the demonstration class. */
     private final VisitorCounter counter = new VisitorCounter();
-
-    /** Reads the typed input one whole line at a time. */
     private final Scanner input;
-
-    /** The file every typed change is written to without being asked, created on the first change. */
+    private ParkManager park = new ParkManager();
     public static final String AUTO_SAVE_FILE = "park-autosave.txt";
-
-    /** The file the automatic save writes to, or {@code null} when the user switched it off. */
     private String autoSaveFile = AUTO_SAVE_FILE;
 
-    /** The choices that change the park, so the automatic save only runs when there is news. */
+    /** Choices that change the park, so the automatic save only runs when there is news. */
     private static final Set<String> TYPING_CHOICES = Set.of(
             "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12");
 
-    /** Set to false when the input ends or the user asks to quit. */
     private boolean running = true;
 
-    /**
-     * Builds a front desk that reads from the supplied source of input.
-     *
-     * @param input where the typed answers come from, never null
-     */
+    /** Ends the running command when the input is over, so no method has to test for it. */
+    private static final class Stop extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+    }
+
     private FrontDesk(Scanner input) {
         this.input = input;
     }
 
-    /**
-     * Starts the front desk with its own reader on the keyboard.
-     *
-     * @param args not used
-     */
     public static void main(String[] args) {
         run(new Scanner(System.in));
     }
 
-    /**
-     * Runs one front desk session on a reader the caller already owns.
-     *
-     * <p>The reader is shared rather than recreated so the caller can offer a menu of its
-     * own before and after the session without losing typed characters.</p>
-     *
-     * @param input the reader the session takes its answers from
-     */
     public static void run(Scanner input) {
         new FrontDesk(input).serve();
     }
 
-    // ------------------------------------------------------------------------------------
-    // The session
-    // ------------------------------------------------------------------------------------
+    // ---------------------------------- the session ----------------------------------
 
-    /**
-     * Prints the welcome text, then reads one menu choice after another.
-     */
     private void serve() {
-        printWelcome();
-        while (running) {
-            String choice = ask("choice (h for the menu, 0 to quit): ");
-            if (choice == null) {
-                break;
+        welcome();
+        try {
+            while (running) {
+                String choice = ask("choice (h for the menu, 0 to quit): ");
+                if (choice.isEmpty()) {
+                    continue;
+                }
+                if (choice.equalsIgnoreCase("h") || choice.equalsIgnoreCase("menu")
+                        || choice.equalsIgnoreCase("help")) {
+                    printMenu();
+                    continue;
+                }
+                handle(choice);
             }
-            if (choice.isEmpty()) {
-                continue;
-            }
-            if (choice.equalsIgnoreCase("h") || choice.equalsIgnoreCase("menu")
-                    || choice.equalsIgnoreCase("help")) {
-                printMenu();
-                continue;
-            }
-            handle(choice);
+        } catch (Stop end) {
+            running = false;
         }
         System.out.println();
         System.out.println("Front desk closed. " + visitors.size() + " visitor(s), "
@@ -2484,11 +1415,6 @@ class FrontDesk {
         }
     }
 
-    /**
-     * Runs the menu option the user typed.
-     *
-     * @param choice the text the user typed at the menu prompt
-     */
     private void handle(String choice) {
         try {
             switch (choice.toLowerCase()) {
@@ -2504,7 +1430,7 @@ class FrontDesk {
                 case "10" -> runCycles();
                 case "11" -> beginInspection();
                 case "12" -> finishInspection();
-                case "13" -> showWaitingLine();
+                case "13" -> pickAttractionIfAny().displayWaitingLine();
                 case "14" -> showVisitHistory();
                 case "15" -> park.displayAllAttractions();
                 case "16" -> park.displaySeatsPerAttraction();
@@ -2519,19 +1445,14 @@ class FrontDesk {
             if (TYPING_CHOICES.contains(choice.toLowerCase()) && running) {
                 autoSave();
             }
+        } catch (Stop end) {
+            throw end;
         } catch (RuntimeException problem) {
             // A rejected value must not end the session: report it and return to the menu.
             System.out.println("  Rejected: " + problem.getMessage());
         }
     }
 
-    /**
-     * Writes the registered park to the automatic file after every change that was typed in.
-     *
-     * <p>The file is created by the first change, so nothing has to be remembered or
-     * asked for, and it is rewritten in place afterwards. A failure is reported once per
-     * change and never ends the session.</p>
-     */
     private void autoSave() {
         if (autoSaveFile == null) {
             return;
@@ -2547,26 +1468,17 @@ class FrontDesk {
         }
     }
 
-    /**
-     * Switches the automatic save on or off and reports the new state.
-     *
-     * <p>Switching it off is useful when a demonstration should leave no files behind;
-     * switching it on writes the park straight away, so the file exists from then on.</p>
-     */
     private void toggleAutoSave() {
         if (autoSaveFile == null) {
             autoSaveFile = AUTO_SAVE_FILE;
             System.out.println("  automatic save is on, the park is written to " + autoSaveFile);
             autoSave();
-            return;
+        } else {
+            autoSaveFile = null;
+            System.out.println("  automatic save is off, nothing is written until 21 is typed again");
         }
-        autoSaveFile = null;
-        System.out.println("  automatic save is off, nothing is written until 21 is typed again");
     }
 
-    /**
-     * Prints the menu of choices.
-     */
     private void printMenu() {
         System.out.println();
         System.out.println("---- FRONT DESK ----------------------------------------------");
@@ -2587,202 +1499,84 @@ class FrontDesk {
                 + (autoSaveFile == null ? "off" : "on, every change goes to " + autoSaveFile));
     }
 
-    // ------------------------------------------------------------------------------------
-    // Creating people and attractions
-    // ------------------------------------------------------------------------------------
+    // ------------------------------ typing things in ------------------------------
 
-    /**
-     * Types in a visitor and stores it so a line can refer to it by identifier.
-     */
     private void addVisitor() {
         String id = ask("  visitor identifier (digits only): ");
-        if (id == null) {
-            return;
-        }
         String name = ask("  name: ");
-        if (name == null) {
-            return;
-        }
-        Integer age = askInt("  age", 25);
-        if (age == null) {
-            return;
-        }
+        int age = askInt("  age", 25);
         String ticket = ask("  ticket type [Day Pass]: ", Visitor.DEFAULT_TICKET_TYPE);
-        if (ticket == null) {
-            return;
-        }
         Visitor visitor = new Visitor(id, name, age, ticket);
         visitors.put(visitor.getId(), visitor);
         park.registerVisitor(visitor);
         System.out.println("  Added " + visitor);
     }
 
-    /**
-     * Types in a staff member and stores it so an attraction can be operated by it.
-     */
     private void addStaffMember() {
         String id = ask("  staff identifier (digits only): ");
-        if (id == null) {
-            return;
-        }
         String name = ask("  name: ");
-        if (name == null) {
-            return;
-        }
-        Integer age = askInt("  age", 30);
-        if (age == null) {
-            return;
-        }
+        int age = askInt("  age", 30);
         String role = ask("  role [" + Staff.DEFAULT_ROLE + "]: ", Staff.DEFAULT_ROLE);
-        if (role == null) {
-            return;
-        }
         Staff member = new Staff(id, name, age, role);
         staffMembers.put(member.getId(), member);
         park.registerStaff(member);
         System.out.println("  Added " + member);
     }
 
-    /**
-     * Types in a ride with the number of seats it serves per cycle.
-     */
     private void addRide() {
         String id = ask("  ride identifier (for example R101): ");
-        if (id == null) {
-            return;
-        }
         String name = ask("  name: ");
-        if (name == null) {
-            return;
-        }
-        Integer seats = askInt("  seats per cycle", Ride.DEFAULT_SEATS_PER_CYCLE);
-        if (seats == null) {
-            return;
-        }
-        Ride ride = new Ride(id, name, seats);
+        Ride ride = new Ride(id, name, askInt("  seats per cycle", Ride.DEFAULT_SEATS_PER_CYCLE));
         attractions.put(ride.getAttractionId(), ride);
         System.out.println("  Added " + ride);
     }
 
-    /**
-     * Types in a show with the number of seats it admits per performance.
-     */
     private void addShow() {
         String id = ask("  show identifier (for example W201): ");
-        if (id == null) {
-            return;
-        }
         String name = ask("  name: ");
-        if (name == null) {
-            return;
-        }
-        Integer seats = askInt("  seats per cycle", Show.DEFAULT_SEATS_PER_CYCLE);
-        if (seats == null) {
-            return;
-        }
-        Show show = new Show(id, name, seats);
+        Show show = new Show(id, name, askInt("  seats per cycle", Show.DEFAULT_SEATS_PER_CYCLE));
         attractions.put(show.getAttractionId(), show);
         System.out.println("  Added " + show);
     }
 
-    /**
-     * Types in a toilet, which is a facility that can be inspected but is not an attraction.
-     */
     private void addToilet() {
         String id = ask("  facility identifier (for example T1): ");
-        if (id == null) {
-            return;
-        }
-        String name = ask("  name: ");
-        if (name == null) {
-            return;
-        }
-        Toilet toilet = new Toilet(id, name);
+        Toilet toilet = new Toilet(id, ask("  name: "));
         toilets.put(toilet.getInspectableId(), toilet);
         System.out.println("  Added " + toilet);
     }
 
-    /**
-     * Registers one of the typed attractions with the park.
-     */
     private void registerAttraction() {
         String id = ask("  attraction identifier: ");
-        if (id == null) {
-            return;
-        }
         Attraction attraction = attractions.get(id);
         if (attraction == null) {
             System.out.println("  no ride or show has been typed in under id " + id
                     + " (use 3 or 4 to add one).");
             return;
         }
-        // ParkManager and Attraction report the outcome themselves, so nothing is echoed here.
+        // ParkManager reports the outcome itself, so nothing is echoed here.
         if (park.registerAttraction(attraction)) {
             registered.add(attraction.getAttractionId());
         }
     }
 
-    // ------------------------------------------------------------------------------------
-    // Operating an attraction
-    // ------------------------------------------------------------------------------------
+    // ---------------------------- operating attractions ----------------------------
 
-    /**
-     * Assigns a staff member to an attraction, creating the staff member if the
-     * identifier has not been typed in yet.
-     */
     private void assignOperator() {
-        Attraction attraction = pickAttraction();
-        if (attraction == null) {
-            return;
-        }
-        Staff member = pickStaffMember();
-        if (member == null) {
-            return;
-        }
-        // Attraction logs whether the operator was replaced, so nothing is echoed here.
-        attraction.assignOperator(member);
+        pickAttractionIfAny().assignOperator(pickStaffMember());
     }
 
-    /**
-     * Removes the operator from an attraction.
-     */
     private void removeOperator() {
-        Attraction attraction = pickAttraction();
-        if (attraction == null) {
-            return;
-        }
-        // Attraction reports either the removal or the missing operator itself.
-        attraction.removeOperator();
+        pickAttractionIfAny().removeOperator();
     }
 
-    /**
-     * Puts a visitor into the waiting line of an attraction, creating the visitor if the
-     * identifier has not been typed in yet.
-     */
     private void putVisitorInLine() {
-        Attraction attraction = pickAttraction();
-        if (attraction == null) {
-            return;
-        }
-        Visitor visitor = pickVisitor();
-        if (visitor == null) {
-            return;
-        }
-        attraction.addVisitorToLine(visitor);
+        pickAttractionIfAny().addVisitorToLine(pickVisitor());
     }
 
-    /**
-     * Runs a number of cycles on one attraction and reports what they served.
-     */
     private void runCycles() {
-        Attraction attraction = pickAttraction();
-        if (attraction == null) {
-            return;
-        }
-        Integer cycles = askInt("  how many cycles", 1);
-        if (cycles == null) {
-            return;
-        }
+        Attraction attraction = pickAttractionIfAny();
+        int cycles = askInt("  how many cycles", 1);
         int served = 0;
         for (int cycle = 0; cycle < cycles; cycle++) {
             served += attraction.runCycle();
@@ -2794,87 +1588,41 @@ class FrontDesk {
         System.out.println("  park-wide total served: " + counter.getTotalServed());
     }
 
-    // ------------------------------------------------------------------------------------
-    // Inspections
-    // ------------------------------------------------------------------------------------
-
-    /**
-     * Closes a ride or a toilet for an inspection and remembers who is inspecting it.
-     */
     private void beginInspection() {
         Inspectable target = pickInspectable();
-        if (target == null) {
-            return;
-        }
         Staff member = pickStaffMember();
-        if (member == null) {
-            return;
-        }
         member.startInspection(target);
         openInspections.put(target.getInspectableId(), member);
     }
 
-    /**
-     * Records the result of a running inspection and reopens the facility.
-     */
     private void finishInspection() {
         String id = ask("  facility identifier under inspection: ");
-        if (id == null) {
-            return;
-        }
         Staff member = openInspections.remove(id);
         if (member == null) {
             System.out.println("  no inspection of " + id + " is running.");
             return;
         }
         Inspectable target = toilets.get(id);
-        if (target == null && registered.contains(id)) {
-            Attraction registeredAttraction = park.findAttraction(id);
-            if (registeredAttraction instanceof Inspectable inspectable) {
-                target = inspectable;
-            }
+        if (target == null && registered.contains(id)
+                && park.findAttraction(id) instanceof Inspectable inspectable) {
+            target = inspectable;
         }
         if (target == null) {
             System.out.println("  " + id + " could not be found any more.");
             return;
         }
-        String result = ask("  inspection result: ", "Checked and in order");
-        if (result == null) {
-            return;
-        }
-        member.completeInspection(target, result);
+        member.completeInspection(target, ask("  inspection result: ", "Checked and in order"));
     }
 
-    // ------------------------------------------------------------------------------------
-    // Reports
-    // ------------------------------------------------------------------------------------
+    // ---------------------------------- reports ----------------------------------
 
-    /**
-     * Prints the waiting line of one attraction in arrival order.
-     */
-    private void showWaitingLine() {
-        Attraction attraction = pickAttraction();
-        if (attraction != null) {
-            attraction.displayWaitingLine();
-        }
-    }
-
-    /**
-     * Prints one visit history in all three orders the brief asks for.
-     */
     private void showVisitHistory() {
-        Attraction attraction = pickAttraction();
-        if (attraction == null) {
-            return;
-        }
+        Attraction attraction = pickAttractionIfAny();
         attraction.displayVisitHistory();
         attraction.displayVisitHistoryByAge();
         attraction.displayVisitHistoryByNameThenId();
     }
 
-    /**
-     * Prints the distinct visitors of the whole park, in identifier order.
-     */
     private void showDistinctVisitors() {
         List<Visitor> distinct = park.getDistinctVisitorsInIdOrder();
         System.out.println("  " + distinct.size()
@@ -2885,33 +1633,20 @@ class FrontDesk {
         }
     }
 
-    /**
-     * Lists everything that has been typed in so far, so the user can see the identifiers.
-     */
     private void listEverything() {
-        System.out.println("  visitors typed in (" + visitors.size() + "):");
-        for (Visitor visitor : visitors.values()) {
-            System.out.println("    " + visitor);
-        }
-        System.out.println("  staff typed in (" + staffMembers.size() + "):");
-        for (Staff member : staffMembers.values()) {
-            System.out.println("    " + member);
-        }
-        System.out.println("  rides and shows typed in (" + attractions.size() + "):");
-        for (Attraction attraction : attractions.values()) {
-            System.out.println("    " + attraction);
-        }
-        System.out.println("  toilets typed in (" + toilets.size() + "):");
-        for (Toilet toilet : toilets.values()) {
-            System.out.println("    " + toilet);
+        showAll("visitors typed in", visitors);
+        showAll("staff typed in", staffMembers);
+        showAll("rides and shows typed in", attractions);
+        showAll("toilets typed in", toilets);
+    }
+
+    private void showAll(String title, Map<String, ?> typed) {
+        System.out.println("  " + title + " (" + typed.size() + "):");
+        for (Object item : typed.values()) {
+            System.out.println("    " + item);
         }
     }
 
-    /**
-     * Adds up the visitors served by every registered attraction.
-     *
-     * @return the number of seats the park served in total
-     */
     private int allSeatsServed() {
         int total = 0;
         for (Attraction attraction : park.getAllAttractions()) {
@@ -2920,16 +1655,7 @@ class FrontDesk {
         return total;
     }
 
-    /**
-     * Collects everything typed in this session into one park, so a save records the whole
-     * session rather than only the attractions that were registered.
-     *
-     * <p>The attractions, staff and visitors are the same objects the session works with,
-     * so operators, waiting lines and visit histories come along unchanged. Registration
-     * only decides what may be operated; it does not decide what is worth saving.</p>
-     *
-     * @return a park that holds every typed object
-     */
+    /** Collects everything typed in this session into one park, so a save records all of it. */
     private ParkManager parkToSave() {
         ParkManager snapshot = new ParkManager();
         for (Attraction attraction : attractions.values()) {
@@ -2944,19 +1670,11 @@ class FrontDesk {
         return snapshot;
     }
 
-    // ------------------------------------------------------------------------------------
-    // Files
-    // ------------------------------------------------------------------------------------
+    // ----------------------------------- files -----------------------------------
 
-    /**
-     * Saves the registered park to a text file.
-     */
     private void savePark() {
         String fileName = ask("  file name [" + ParkStorage.DEFAULT_FILE_NAME + "]: ",
                 ParkStorage.DEFAULT_FILE_NAME);
-        if (fileName == null) {
-            return;
-        }
         ParkManager snapshot = parkToSave();
         if (ParkStorage.save(snapshot, fileName)) {
             System.out.println("  saved " + snapshot.getAttractionCount()
@@ -2966,15 +1684,9 @@ class FrontDesk {
         }
     }
 
-    /**
-     * Loads a park from a text file and continues with the loaded attractions.
-     */
     private void loadPark() {
         String fileName = ask("  file name [" + ParkStorage.DEFAULT_FILE_NAME + "]: ",
                 ParkStorage.DEFAULT_FILE_NAME);
-        if (fileName == null) {
-            return;
-        }
         ParkManager restored = ParkStorage.load(fileName);
         if (restored == null) {
             System.out.println("  nothing was loaded, the typed park is unchanged.");
@@ -2999,177 +1711,96 @@ class FrontDesk {
                 + " attraction(s) from " + fileName);
     }
 
-    // ------------------------------------------------------------------------------------
-    // Picking an object the user already typed in
-    // ------------------------------------------------------------------------------------
+    // ------------------------- picking something already typed -------------------------
 
-    /**
-     * Asks for the identifier of a registered attraction.
-     *
-     * @return the attraction, or {@code null} when the identifier is unknown
-     */
-    private Attraction pickAttraction() {
+    private Attraction pickAttractionIfAny() {
         String id = ask("  attraction identifier: ");
-        if (id == null) {
-            return null;
-        }
         Attraction attraction = registered.contains(id) ? park.findAttraction(id) : null;
         if (attraction == null) {
-            System.out.println("  no attraction is registered under id " + id
+            throw new IllegalStateException("no attraction is registered under id " + id
                     + " (use 6 to register one, 15 to list them).");
         }
         return attraction;
     }
 
-    /**
-     * Asks for a visitor identifier, creating the visitor if it is new.
-     *
-     * @return the visitor, or {@code null} when the input ends
-     */
     private Visitor pickVisitor() {
         String id = ask("  visitor identifier: ");
-        if (id == null) {
-            return null;
-        }
         Visitor known = visitors.get(id);
         if (known != null) {
             return known;
         }
         System.out.println("  visitor " + id + " has not been typed in yet, please add them:");
-        String name = ask("  name: ");
-        if (name == null) {
-            return null;
-        }
-        Integer age = askInt("  age", 25);
-        if (age == null) {
-            return null;
-        }
-        String ticket = ask("  ticket type [Day Pass]: ", Visitor.DEFAULT_TICKET_TYPE);
-        if (ticket == null) {
-            return null;
-        }
-        Visitor visitor = new Visitor(id, name, age, ticket);
-        visitors.put(visitor.getId(), visitor);
-        return visitor;
+        return addVisitorNamed(id);
     }
 
-    /**
-     * Asks for a staff identifier, creating the staff member if it is new.
-     *
-     * @return the staff member, or {@code null} when the input ends
-     */
     private Staff pickStaffMember() {
         String id = ask("  staff identifier: ");
-        if (id == null) {
-            return null;
-        }
         Staff known = staffMembers.get(id);
         if (known != null) {
             return known;
         }
         System.out.println("  staff member " + id + " has not been typed in yet, please add them:");
-        String name = ask("  name: ");
-        if (name == null) {
-            return null;
-        }
-        Integer age = askInt("  age", 30);
-        if (age == null) {
-            return null;
-        }
-        String role = ask("  role [" + Staff.DEFAULT_ROLE + "]: ", Staff.DEFAULT_ROLE);
-        if (role == null) {
-            return null;
-        }
-        Staff member = new Staff(id, name, age, role);
+        return addStaffNamed(id);
+    }
+
+    private Visitor addVisitorNamed(String id) {
+        Visitor visitor = new Visitor(id, ask("  name: "), askInt("  age", 25),
+                ask("  ticket type [Day Pass]: ", Visitor.DEFAULT_TICKET_TYPE));
+        visitors.put(visitor.getId(), visitor);
+        return visitor;
+    }
+
+    private Staff addStaffNamed(String id) {
+        Staff member = new Staff(id, ask("  name: "), askInt("  age", 30),
+                ask("  role [" + Staff.DEFAULT_ROLE + "]: ", Staff.DEFAULT_ROLE));
         staffMembers.put(member.getId(), member);
         return member;
     }
 
-    /**
-     * Asks for something that can be inspected: a registered ride, or a toilet.
-     *
-     * @return the inspectable, or {@code null} when the identifier is unknown
-     */
     private Inspectable pickInspectable() {
         String id = ask("  facility identifier (a ride or a toilet): ");
-        if (id == null) {
-            return null;
-        }
-        Attraction attraction = registered.contains(id) ? park.findAttraction(id) : null;
-        if (attraction instanceof Inspectable inspectable) {
+        if (registered.contains(id) && park.findAttraction(id) instanceof Inspectable inspectable) {
             return inspectable;
         }
         Toilet toilet = toilets.get(id);
         if (toilet != null) {
             return toilet;
         }
-        System.out.println("  " + id + " is not something that can be inspected"
+        throw new IllegalStateException(id + " is not something that can be inspected"
                 + " (a show cannot be inspected, and an unregistered ride is not in the park).");
-        return null;
     }
 
-    // ------------------------------------------------------------------------------------
-    // Reading the typed input
-    // ------------------------------------------------------------------------------------
+    // ------------------------------- typing answers -------------------------------
 
-    /**
-     * Prints one prompt and reads one whole line.
-     *
-     * @param prompt the text shown to the user
-     * @return the trimmed line, or {@code null} when the input has ended
-     */
     private String ask(String prompt) {
         System.out.print(prompt);
         System.out.flush();
         if (!input.hasNextLine()) {
             running = false;
-            return null;
+            throw new Stop();
         }
         return input.nextLine().trim();
     }
 
-    /**
-     * Reads one line, falling back to a default when the line is empty.
-     *
-     * @param prompt   the text shown to the user
-     * @param fallback the value used when the user just presses Enter
-     * @return the trimmed line or the default, or {@code null} when the input has ended
-     */
     private String ask(String prompt, String fallback) {
         String value = ask(prompt);
-        if (value == null) {
-            return null;
-        }
         return value.isEmpty() ? fallback : value;
     }
 
-    /**
-     * Reads a whole number, falling back to a default when the line is empty or not a number.
-     *
-     * @param label    what the number means, used in the prompt
-     * @param fallback the value used when the user presses Enter or types something invalid
-     * @return the number, or {@code null} when the input has ended
-     */
-    private Integer askInt(String label, int fallback) {
+    private int askInt(String label, int fallback) {
         String value = ask("  " + label + " [" + fallback + "]: ");
-        if (value == null) {
-            return null;
-        }
         if (value.isEmpty()) {
             return fallback;
         }
         try {
-            return Integer.valueOf(value);
+            return Integer.parseInt(value);
         } catch (NumberFormatException notANumber) {
             System.out.println("  '" + value + "' is not a whole number, using " + fallback + ".");
             return fallback;
         }
     }
 
-    /**
-     * Prints the welcome text at the start of a session.
-     */
-    private void printWelcome() {
+    private void welcome() {
         System.out.println("==================================================================");
         System.out.println("PROG2004 Assessment 2 - THEME PARK FRONT DESK");
         System.out.println("Yanxin Wu - 25259450");
@@ -3191,48 +1822,19 @@ class FrontDesk {
 }
 
 
-/**
- * The entry point that demonstrates every part of the theme park system.
- *
- * <p>The {@code main} method is split into eight logical sections, one per part of the
- * assessment brief. Each section builds the objects it needs and exercises them, so the
- * console output alone shows that the design works. Objects are created locally in each
- * section so a failure in one demonstration cannot hide another.</p>
- *
+/** The entry point that demonstrates every part of the theme park system.
  * @author Yanxin Wu
  * @version 1.0
  */
 public class AssignmentTwo {
 
-    /** Seconds of silence before the menu says how to get the transcript without typing. */
     private static final int HINT_AFTER_SECONDS = 20;
-
-    /** Set as soon as one choice has been typed, so the silence hint is never printed late. */
     private static volatile boolean aChoiceWasTyped;
 
-    /**
-     * Utility class: the demonstration only needs {@code main}.
-     */
     private AssignmentTwo() {
         // no instances required
     }
 
-    /**
-     * Runs the program.
-     *
-     * <p>Started with no argument the program offers a menu and keeps offering it: the eight
-     * demonstrations, the staff front desk where everything is typed in, or one part on its
-     * own. Every answer returns to the menu, so typing 1 and then 2 in the same session
-     * works: the menu waits for the next key instead of ending.</p>
-     *
-     * <p>The menu only runs the eight demonstrations by itself when the input has already
-     * ended before anything is typed — the output is piped with no data, or the run was
-     * started without a keyboard. {@code all} asks for that transcript explicitly, which is
-     * how {@code sample-output.txt} is produced.</p>
-     *
-     * @param args optionally one part number from 1 to 8, {@code all}, {@code interactive},
-     *             or {@code menu}
-     */
     public static void main(String[] args) {
         if (args.length > 0) {
             String requested = args[0].trim().toLowerCase();
@@ -3262,17 +1864,6 @@ public class AssignmentTwo {
         startMenu(input);
     }
 
-    /**
-     * Offers the four choices and keeps offering them until the user quits, so the automatic
-     * demonstration, the typing front desk and a single part can all be shown in one session.
-     *
-     * <p>The menu blocks on the keyboard like any command line program, and every answer comes
-     * back here: typing 1 runs the eight demonstrations and then waits for 2 or 3. Only when
-     * the input has already ended before a single choice arrives — a piped run with no data —
-     * does it print the eight demonstrations instead, so an unattended run still has output.</p>
-     *
-     * @param input the reader the menu and the front desk share
-     */
     private static void startMenu(Scanner input) {
         warnIfTheTerminalIsSilent();
         boolean open = true;
@@ -3310,9 +1901,6 @@ public class AssignmentTwo {
         }
     }
 
-    /**
-     * Prints the four choices of the menu.
-     */
     private static void showMenu() {
         System.out.println();
         Output.banner("PROG2004 ASSESSMENT 2 - THEME PARK SYSTEM");
@@ -3323,10 +1911,6 @@ public class AssignmentTwo {
         System.out.println("  0  Quit");
     }
 
-    /**
-     * Explains, once and only when nothing has been typed for a while, how to get the
-     * transcript from a window that cannot pass the keyboard to the program.
-     */
     private static void warnIfTheTerminalIsSilent() {
         Thread watcher = new Thread(() -> {
             try {
@@ -3346,14 +1930,6 @@ public class AssignmentTwo {
         watcher.start();
     }
 
-    /**
-     * Reads one answer and falls back on a default when the line is empty or the input ends.
-     *
-     * @param input    where the answer comes from
-     * @param prompt   the question shown before reading
-     * @param fallback the answer used when nothing usable was typed
-     * @return the trimmed answer, or the default, never null
-     */
     private static String readAnswer(Scanner input, String prompt, String fallback) {
         System.out.print(prompt);
         if (!input.hasNextLine()) {
@@ -3364,9 +1940,6 @@ public class AssignmentTwo {
         return answer.isEmpty() ? fallback : answer;
     }
 
-    /**
-     * Runs the eight demonstrations in the order of the brief.
-     */
     public static void runAllParts() {
         for (int part = 1; part <= 8; part++) {
             runPart(part);
@@ -3375,11 +1948,6 @@ public class AssignmentTwo {
         System.out.println("End of the demonstration.");
     }
 
-    /**
-     * Runs one part of the brief on its own.
-     *
-     * @param part the part number, from 1 to 8
-     */
     public static void runPart(int part) {
         switch (part) {
             case 1 -> demonstratePeople();
@@ -3394,12 +1962,6 @@ public class AssignmentTwo {
         }
     }
 
-    /**
-     * Turns the text typed on the command line into a part number.
-     *
-     * @param text what the user typed
-     * @return the number, or 0 when the text is not a number
-     */
     private static int toPartNumber(String text) {
         try {
             return Integer.parseInt(text);
@@ -3408,14 +1970,8 @@ public class AssignmentTwo {
         }
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 1 - Modelling the park's people
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Creates staff and visitors, prints them, checks that an invalid object is refused,
-     * and shows visitors ordered by age.
-     */
     public static void demonstratePeople() {
         Output.banner("PART 1 - MODELLING THE PARK'S PEOPLE");
 
@@ -3460,14 +2016,8 @@ public class AssignmentTwo {
         Output.log("ORDER | visitors ordered by age (name breaks ties): " + labels(inArrivalOrder));
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 2 - Modelling the park's attractions
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Creates a ride, a show and a toilet, assigns and removes an operator, and has a
-     * staff member inspect a ride and a toilet while showing the object is closed.
-     */
     public static void demonstrateAttractions() {
         Output.banner("PART 2 - MODELLING THE PARK'S ATTRACTIONS");
 
@@ -3505,14 +2055,8 @@ public class AssignmentTwo {
                 + "Inspectable, exactly as the brief requires");
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 3 - The waiting line
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Adds visitors to a line, displays the line, serves the visitor at the front, and
-     * displays the line again.
-     */
     public static void demonstrateWaitingLine() {
         Output.banner("PART 3 - THE WAITING LINE");
 
@@ -3540,14 +2084,8 @@ public class AssignmentTwo {
                 + " still waiting");
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 4 - The visit history
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Records visitors in a history, looks one up, reports the count, and displays the
-     * history in service order, by age, and by name then id.
-     */
     public static void demonstrateVisitHistory() {
         Output.banner("PART 4 - THE VISIT HISTORY");
 
@@ -3573,14 +2111,8 @@ public class AssignmentTwo {
         aquaCircus.displayVisitHistoryByNameThenId();
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 5 - Operating an attraction
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Runs cycles on a ride and a show, including the ride refusing to run with an empty
-     * queue and while closed for inspection, and the show performing to an empty house.
-     */
     public static void demonstrateOperatingAnAttraction() {
         Output.banner("PART 5 - OPERATING AN ATTRACTION");
 
@@ -3643,14 +2175,8 @@ public class AssignmentTwo {
         lanternShow.assignOperator(showHost);
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 6 - Managing the park
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Registers several attractions, looks one up by identifier, reports seats per
-     * attraction and counts the distinct visitors across the park.
-     */
     public static void demonstrateParkManagement() {
         Output.banner("PART 6 - MANAGING THE PARK");
 
@@ -3704,14 +2230,8 @@ public class AssignmentTwo {
                         + park.getSeatCountFor("R103")) + " seat(s) in total");
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 7 - Backing up and restoring the park
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Builds a park, saves it, restores it into a fresh park and compares the results, then
-     * shows the program surviving a missing file and a corrupted file.
-     */
     public static void demonstrateBackupAndRestore() {
         Output.banner("PART 7 - BACKING UP AND RESTORING THE PARK");
 
@@ -3778,11 +2298,6 @@ public class AssignmentTwo {
         }
     }
 
-    /**
-     * Writes a file that mixes valid records with deliberately malformed ones.
-     *
-     * @param fileName the file to write
-     */
     private static void writeCorruptedFile(String fileName) {
         Path path = Paths.get(fileName);
         List<String> lines = List.of(
@@ -3804,12 +2319,6 @@ public class AssignmentTwo {
         }
     }
 
-    /**
-     * Compares two parks attraction by attraction and reports whether they match.
-     *
-     * @param original the park that was saved
-     * @param restored the park that was loaded back
-     */
     private static void compareParks(ParkManager original, ParkManager restored) {
         if (original.getAttractionCount() != restored.getAttractionCount()) {
             Output.log("RESTORE | attraction count differs: " + original.getAttractionCount()
@@ -3840,14 +2349,8 @@ public class AssignmentTwo {
         }
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 8 - Running the park
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Runs several attractions at the same time on a thread pool, waits for them all to
-     * finish, and reports the park-wide total.
-     */
     public static void demonstrateConcurrentRunning() {
         Output.banner("PART 8 - RUNNING THE PARK CONCURRENTLY");
 
@@ -3937,12 +2440,6 @@ public class AssignmentTwo {
         Output.result("cycles completed by Carousel", carousel.getCyclesCompleted());
     }
 
-    /**
-     * Formats a list of visitors as a short, readable sequence of labels.
-     *
-     * @param visitors the visitors to format
-     * @return the visitor labels in a bracketed, comma separated list
-     */
     private static String labels(List<Visitor> visitors) {
         if (visitors.isEmpty()) {
             return "(nobody)";

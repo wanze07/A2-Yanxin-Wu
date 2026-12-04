@@ -96,40 +96,20 @@ final class Ask {
     }
 }
 
-/**
- * Small helper that puts every console message in a consistent shape.
- *
- * <p>The program has no user interface, so the console output is the only window into
- * the running system. Prefixing each line with the name of the thread that produced it
- * makes the concurrent section (Part 8) readable: lines coming from different worker
- * threads can be told apart at a glance.</p>
- *
+/** Small helper that puts every console message in a consistent shape.
  * @author Yanxin Wu
  * @version 1.0
  */
 final class Output {
 
-    /**
-     * Utility class: it only holds static helpers and must never be instantiated.
-     */
     private Output() {
         // no instances required
     }
 
-    /**
-     * Prints one log line, tagged with the thread that produced it.
-     *
-     * @param message the message to print
-     */
     public static void log(String message) {
         System.out.println("[" + Thread.currentThread().getName() + "] " + message);
     }
 
-    /**
-     * Prints a section title so the eight demonstration parts can be followed easily.
-     *
-     * @param title the title of the section
-     */
     public static void banner(String title) {
         System.out.println();
         System.out.println("==================================================================");
@@ -137,38 +117,17 @@ final class Output {
         System.out.println("==================================================================");
     }
 
-    /**
-     * Prints a labelled summary value.
-     *
-     * @param label the short label printed before the value
-     * @param value the value to print
-     */
     public static void result(String label, Object value) {
         System.out.println("    " + label + ": " + value);
     }
 
-    /**
-     * Formats a visitor count so log messages read naturally.
-     *
-     * @param count the count to format
-     * @return the count followed by the word "visitor" or "visitors"
-     */
     public static String visitors(int count) {
         return count + (count == 1 ? " visitor" : " visitors");
     }
 }
 
 
-/**
- * The park-wide tally of visitors served, shared by every attraction running at the
- * same time (Part 8).
- *
- * <p>A plain {@code int} field would be unsafe here. Two worker threads can read the
- * same old value, each add its own amount and write the result back, so one of the two
- * increments is silently lost. {@link AtomicInteger} performs the read-modify-write
- * as a single atomic operation, so the total is always correct however the threads
- * interleave.</p>
- *
+/** The park-wide tally of visitors served, shared by every attraction running at the
  * @author Yanxin Wu
  * @version 1.0
  */
@@ -177,12 +136,6 @@ public class VisitorCounter {
     /** The park-wide total of visitors served, updated safely from many threads. */
     private final AtomicInteger totalServed = new AtomicInteger(0);
 
-    /**
-     * Adds the number of visitors served by one cycle to the park-wide total.
-     *
-     * @param servedVisitors the number served by the cycle just finished; must not be negative
-     * @throws IllegalArgumentException if the count is negative
-     */
     public void addVisitorsServed(int servedVisitors) {
         if (servedVisitors < 0) {
             throw new IllegalArgumentException("Served count cannot be negative: " + servedVisitors);
@@ -190,18 +143,10 @@ public class VisitorCounter {
         totalServed.addAndGet(servedVisitors);
     }
 
-    /**
-     * Reports the park-wide total accumulated so far.
-     *
-     * @return the total number of visitors served across all attractions
-     */
     public int getTotalServed() {
         return totalServed.get();
     }
 
-    /**
-     * Clears the tally, ready for a new demonstration run.
-     */
     public void reset() {
         totalServed.set(0);
     }

@@ -12,68 +12,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
 
-/**
- * Backs the park up to a text file and restores it afterwards.
- *
- * <p>One file holds the whole park, one record per line, with the values separated by a
- * vertical bar. Records appear in groups: people first, then attractions, then the
- * references that say who is waiting and who has been served.</p>
- *
- * <p>The three rules the brief asks for are all enforced here:</p>
- * <ul>
- *   <li>Every read and write happens inside try-with-resources, so the file is closed
- *       whether the work succeeds or throws.</li>
- *   <li>A missing or unreadable file is reported and the restore returns no park instead
- *       of crashing the program.</li>
- *   <li>A malformed line is reported with its line number and skipped, so one bad record
- *       never costs the rest of the park's data.</li>
- * </ul>
- *
- * <p>Inspection state is not saved: it describes an inspection happening right now, not
- * durable park data. Everything the brief names — attractions, their operators, the
- * visitors waiting in each line and the visitors in each history — is saved.</p>
- *
+/** Backs the park up to a text file and restores it afterwards.
  * @author Yanxin Wu
  * @version 1.0
  */
 public final class ParkStorage {
 
-    /** The file name used when the caller does not choose one. */
     public static final String DEFAULT_FILE_NAME = "park-data.txt";
-
-    /** The character that separates the values of one record. */
     private static final String SEPARATOR = "|";
-
-    /** The record type for a member of staff. */
     private static final String TYPE_STAFF = "STAFF";
-
-    /** The record type for a visitor. */
     private static final String TYPE_VISITOR = "VISITOR";
-
-    /** The record type for an attraction. */
     private static final String TYPE_ATTRACTION = "ATTRACTION";
-
-    /** The record type for a visitor waiting in a line. */
     private static final String TYPE_QUEUE = "QUEUE";
-
-    /** The record type for a visitor in a history. */
     private static final String TYPE_HISTORY = "HISTORY";
 
-    /**
-     * Utility class: it only holds static helpers and must never be instantiated.
-     */
     private ParkStorage() {
         // no instances required
     }
 
-    /**
-     * Saves every attraction of the park, its operator, its waiting line and its history.
-     *
-     * @param park     the park to save
-     * @param fileName the file to write, created or replaced
-     * @return true when the whole park was written
-     * @throws IllegalArgumentException if the park is null or the file name is blank
-     */
     public static boolean save(ParkManager park, String fileName) {
         if (park == null) {
             throw new IllegalArgumentException("A park is required to save.");
@@ -149,13 +105,6 @@ public final class ParkStorage {
         return true;
     }
 
-    /**
-     * Loads a park back from the file written by {@link #save(ParkManager, String)}.
-     *
-     * @param fileName the file to read
-     * @return the restored park, or null when the file is missing or cannot be read
-     * @throws IllegalArgumentException if the file name is blank
-     */
     public static ParkManager load(String fileName) {
         if (fileName == null || fileName.isBlank()) {
             throw new IllegalArgumentException("A file name is required to load.");
@@ -219,17 +168,6 @@ public final class ParkStorage {
         return park;
     }
 
-    /**
-     * Reads one line and stores the record it carries.
-     *
-     * @param line            the line to read
-     * @param staffById       the staff found so far, keyed by id
-     * @param visitorById     the visitors found so far, keyed by id
-     * @param attractionsById the attractions found so far, keyed by id
-     * @param queueReferences the queue references found so far
-     * @param historyReferences the history references found so far
-     * @throws RuntimeException when the line is not in the expected format
-     */
     private static void readLine(String line,
                                  Map<String, Staff> staffById,
                                  Map<String, Visitor> visitorById,
@@ -294,14 +232,6 @@ public final class ParkStorage {
         }
     }
 
-    /**
-     * Checks that a record carries the number of values its type requires.
-     *
-     * @param values   the values read from the line
-     * @param expected the number of values the type requires
-     * @param type     the record type, used in the error message
-     * @throws IllegalArgumentException when the line is short or long
-     */
     private static void requireValues(String[] values, int expected, String type) {
         if (values.length != expected) {
             throw new IllegalArgumentException(
@@ -310,15 +240,6 @@ public final class ParkStorage {
         }
     }
 
-    /**
-     * Attaches the queue and history references to the attractions they belong to.
-     *
-     * @param references      the references to attach, each holding an attraction id and a visitor id
-     * @param description     what the references describe, used in the messages
-     * @param attractionsById the attractions keyed by id
-     * @param visitorById     the visitors keyed by id
-     * @return the number of references that could not be used
-     */
     private static int attachReferences(List<String[]> references,
                                         String description,
                                         Map<String, Attraction> attractionsById,
@@ -342,12 +263,6 @@ public final class ParkStorage {
         return problems;
     }
 
-    /**
-     * Joins the values of one record with the separator.
-     *
-     * @param values the values of the record, the record type first
-     * @return the record as a single line
-     */
     private static String join(String... values) {
         return String.join(SEPARATOR, values);
     }

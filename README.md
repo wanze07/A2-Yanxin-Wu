@@ -21,7 +21,7 @@ The same classes are also drivable by hand: `FrontDesk` is a typing session wher
 visitors, the staff, the rides, the shows and the toilets are entered one answer at a time,
 and every class is also shipped as a single self-contained file in standalone\ (see section 7).
 
-`main` is split into eight sections with banner comments, one per part of the brief:
+`main` is split into eight sections, one heading comment per part of the brief:
 
 | Section | What it demonstrates |
 |---|---|
@@ -441,7 +441,8 @@ this repository.
 | Concurrent cycles with a correct shared total | `AttractionRunner`, `ExecutorService`, `VisitorCounter` |
 | Each class runnable on its own | `standalone\<Class>\<Class>.java`, one complete file per class |
 | Values entered by hand instead of hard coded | `FrontDesk`, a typing session with a numbered menu |
-| Javadoc on every class and method, plus inline comments | the whole `src` folder |
+| Short Javadoc on each class and method, comments only where the reason is not obvious | the whole `src` folder |
+| Code kept short on purpose: no comment on every field, no getter/setter where a field would do | the whole `src` folder |
 
 ---
 

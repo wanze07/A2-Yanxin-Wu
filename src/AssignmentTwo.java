@@ -14,48 +14,19 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 
-/**
- * The entry point that demonstrates every part of the theme park system.
- *
- * <p>The {@code main} method is split into eight logical sections, one per part of the
- * assessment brief. Each section builds the objects it needs and exercises them, so the
- * console output alone shows that the design works. Objects are created locally in each
- * section so a failure in one demonstration cannot hide another.</p>
- *
+/** The entry point that demonstrates every part of the theme park system.
  * @author Yanxin Wu
  * @version 1.0
  */
 public class AssignmentTwo {
 
-    /** Seconds of silence before the menu says how to get the transcript without typing. */
     private static final int HINT_AFTER_SECONDS = 20;
-
-    /** Set as soon as one choice has been typed, so the silence hint is never printed late. */
     private static volatile boolean aChoiceWasTyped;
 
-    /**
-     * Utility class: the demonstration only needs {@code main}.
-     */
     private AssignmentTwo() {
         // no instances required
     }
 
-    /**
-     * Runs the program.
-     *
-     * <p>Started with no argument the program offers a menu and keeps offering it: the eight
-     * demonstrations, the staff front desk where everything is typed in, or one part on its
-     * own. Every answer returns to the menu, so typing 1 and then 2 in the same session
-     * works: the menu waits for the next key instead of ending.</p>
-     *
-     * <p>The menu only runs the eight demonstrations by itself when the input has already
-     * ended before anything is typed — the output is piped with no data, or the run was
-     * started without a keyboard. {@code all} asks for that transcript explicitly, which is
-     * how {@code sample-output.txt} is produced.</p>
-     *
-     * @param args optionally one part number from 1 to 8, {@code all}, {@code interactive},
-     *             or {@code menu}
-     */
     public static void main(String[] args) {
         if (args.length > 0) {
             String requested = args[0].trim().toLowerCase();
@@ -85,17 +56,6 @@ public class AssignmentTwo {
         startMenu(input);
     }
 
-    /**
-     * Offers the four choices and keeps offering them until the user quits, so the automatic
-     * demonstration, the typing front desk and a single part can all be shown in one session.
-     *
-     * <p>The menu blocks on the keyboard like any command line program, and every answer comes
-     * back here: typing 1 runs the eight demonstrations and then waits for 2 or 3. Only when
-     * the input has already ended before a single choice arrives — a piped run with no data —
-     * does it print the eight demonstrations instead, so an unattended run still has output.</p>
-     *
-     * @param input the reader the menu and the front desk share
-     */
     private static void startMenu(Scanner input) {
         warnIfTheTerminalIsSilent();
         boolean open = true;
@@ -133,9 +93,6 @@ public class AssignmentTwo {
         }
     }
 
-    /**
-     * Prints the four choices of the menu.
-     */
     private static void showMenu() {
         System.out.println();
         Output.banner("PROG2004 ASSESSMENT 2 - THEME PARK SYSTEM");
@@ -146,10 +103,6 @@ public class AssignmentTwo {
         System.out.println("  0  Quit");
     }
 
-    /**
-     * Explains, once and only when nothing has been typed for a while, how to get the
-     * transcript from a window that cannot pass the keyboard to the program.
-     */
     private static void warnIfTheTerminalIsSilent() {
         Thread watcher = new Thread(() -> {
             try {
@@ -169,14 +122,6 @@ public class AssignmentTwo {
         watcher.start();
     }
 
-    /**
-     * Reads one answer and falls back on a default when the line is empty or the input ends.
-     *
-     * @param input    where the answer comes from
-     * @param prompt   the question shown before reading
-     * @param fallback the answer used when nothing usable was typed
-     * @return the trimmed answer, or the default, never null
-     */
     private static String readAnswer(Scanner input, String prompt, String fallback) {
         System.out.print(prompt);
         if (!input.hasNextLine()) {
@@ -187,9 +132,6 @@ public class AssignmentTwo {
         return answer.isEmpty() ? fallback : answer;
     }
 
-    /**
-     * Runs the eight demonstrations in the order of the brief.
-     */
     public static void runAllParts() {
         for (int part = 1; part <= 8; part++) {
             runPart(part);
@@ -198,11 +140,6 @@ public class AssignmentTwo {
         System.out.println("End of the demonstration.");
     }
 
-    /**
-     * Runs one part of the brief on its own.
-     *
-     * @param part the part number, from 1 to 8
-     */
     public static void runPart(int part) {
         switch (part) {
             case 1 -> demonstratePeople();
@@ -217,12 +154,6 @@ public class AssignmentTwo {
         }
     }
 
-    /**
-     * Turns the text typed on the command line into a part number.
-     *
-     * @param text what the user typed
-     * @return the number, or 0 when the text is not a number
-     */
     private static int toPartNumber(String text) {
         try {
             return Integer.parseInt(text);
@@ -231,14 +162,8 @@ public class AssignmentTwo {
         }
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 1 - Modelling the park's people
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Creates staff and visitors, prints them, checks that an invalid object is refused,
-     * and shows visitors ordered by age.
-     */
     public static void demonstratePeople() {
         Output.banner("PART 1 - MODELLING THE PARK'S PEOPLE");
 
@@ -283,14 +208,8 @@ public class AssignmentTwo {
         Output.log("ORDER | visitors ordered by age (name breaks ties): " + labels(inArrivalOrder));
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 2 - Modelling the park's attractions
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Creates a ride, a show and a toilet, assigns and removes an operator, and has a
-     * staff member inspect a ride and a toilet while showing the object is closed.
-     */
     public static void demonstrateAttractions() {
         Output.banner("PART 2 - MODELLING THE PARK'S ATTRACTIONS");
 
@@ -328,14 +247,8 @@ public class AssignmentTwo {
                 + "Inspectable, exactly as the brief requires");
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 3 - The waiting line
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Adds visitors to a line, displays the line, serves the visitor at the front, and
-     * displays the line again.
-     */
     public static void demonstrateWaitingLine() {
         Output.banner("PART 3 - THE WAITING LINE");
 
@@ -363,14 +276,8 @@ public class AssignmentTwo {
                 + " still waiting");
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 4 - The visit history
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Records visitors in a history, looks one up, reports the count, and displays the
-     * history in service order, by age, and by name then id.
-     */
     public static void demonstrateVisitHistory() {
         Output.banner("PART 4 - THE VISIT HISTORY");
 
@@ -396,14 +303,8 @@ public class AssignmentTwo {
         aquaCircus.displayVisitHistoryByNameThenId();
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 5 - Operating an attraction
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Runs cycles on a ride and a show, including the ride refusing to run with an empty
-     * queue and while closed for inspection, and the show performing to an empty house.
-     */
     public static void demonstrateOperatingAnAttraction() {
         Output.banner("PART 5 - OPERATING AN ATTRACTION");
 
@@ -466,14 +367,8 @@ public class AssignmentTwo {
         lanternShow.assignOperator(showHost);
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 6 - Managing the park
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Registers several attractions, looks one up by identifier, reports seats per
-     * attraction and counts the distinct visitors across the park.
-     */
     public static void demonstrateParkManagement() {
         Output.banner("PART 6 - MANAGING THE PARK");
 
@@ -527,14 +422,8 @@ public class AssignmentTwo {
                         + park.getSeatCountFor("R103")) + " seat(s) in total");
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 7 - Backing up and restoring the park
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Builds a park, saves it, restores it into a fresh park and compares the results, then
-     * shows the program surviving a missing file and a corrupted file.
-     */
     public static void demonstrateBackupAndRestore() {
         Output.banner("PART 7 - BACKING UP AND RESTORING THE PARK");
 
@@ -601,11 +490,6 @@ public class AssignmentTwo {
         }
     }
 
-    /**
-     * Writes a file that mixes valid records with deliberately malformed ones.
-     *
-     * @param fileName the file to write
-     */
     private static void writeCorruptedFile(String fileName) {
         Path path = Paths.get(fileName);
         List<String> lines = List.of(
@@ -627,12 +511,6 @@ public class AssignmentTwo {
         }
     }
 
-    /**
-     * Compares two parks attraction by attraction and reports whether they match.
-     *
-     * @param original the park that was saved
-     * @param restored the park that was loaded back
-     */
     private static void compareParks(ParkManager original, ParkManager restored) {
         if (original.getAttractionCount() != restored.getAttractionCount()) {
             Output.log("RESTORE | attraction count differs: " + original.getAttractionCount()
@@ -663,14 +541,8 @@ public class AssignmentTwo {
         }
     }
 
-    // ------------------------------------------------------------------------------------
     // PART 8 - Running the park
-    // ------------------------------------------------------------------------------------
 
-    /**
-     * Runs several attractions at the same time on a thread pool, waits for them all to
-     * finish, and reports the park-wide total.
-     */
     public static void demonstrateConcurrentRunning() {
         Output.banner("PART 8 - RUNNING THE PARK CONCURRENTLY");
 
@@ -760,12 +632,6 @@ public class AssignmentTwo {
         Output.result("cycles completed by Carousel", carousel.getCyclesCompleted());
     }
 
-    /**
-     * Formats a list of visitors as a short, readable sequence of labels.
-     *
-     * @param visitors the visitors to format
-     * @return the visitor labels in a bracketed, comma separated list
-     */
     private static String labels(List<Visitor> visitors) {
         if (visitors.isEmpty()) {
             return "(nobody)";
